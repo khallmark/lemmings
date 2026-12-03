@@ -318,3 +318,48 @@ export const LEVELS = [
     gates: [{ rect: [870, 220, 20, 80], switch: [730, 300] }],
   },
 ];
+
+// Standalone playtest maps. Classic level numbers and records stay unchanged.
+export const UNDERBOUGH = [
+  {
+    name: 'Six Seconds West', theme: 'The cinder aqueduct', difficulty: 'Split shifts',
+    hint: 'Send one scout west over the crown. Turn back through the cistern, then outrun the heat before the Shield fades. One switch brings five more hats home.',
+    total: 6, need: 6, time: 120, spawn: [650, 210], direction: -1, exit: [895, 245],
+    skills: { climber: 1, jumper: 1, turner: 1, swimmer: 1, runner: 1, shield: 1 },
+    terrain: [[530, 245, 400, 20], [530, 102, 30, 143, 2], [440, 102, 100, 14, 2],
+      [240, 102, 156, 14], [184, 188, 111, 16], [390, 188, 120, 16], [130, 352, 520, 28, 2]],
+    signs: [[460, 102, 'LEAP ←'], [213, 188, 'RETURN →'], [210, 352, 'HOT →']],
+    crystals: [[300, 92], [340, 178]], requiredCrystals: 2,
+    water: [[295, 188, 95, 32]], hazards: [[225, 350, 300, 30]],
+    gates: [{ rect: [782, 158, 18, 87], switch: [566, 352] }],
+    portals: [{ from: [477, 188], to: [142, 335] }, { from: [614, 352], to: [841, 231] }],
+  },
+  {
+    name: 'The Hollow Bell', theme: 'The deep works', difficulty: 'Sixteen-skill relay',
+    hint: 'Send a scout up the crown. Turn the crew at LAST HAT. Two stay behind: one fills the kiln seam, one breaks the bell. Hold the entrance between shifts.',
+    total: 12, need: 10, time: 240, spawn: [258, 138], exit: [102, 393],
+    mastery: 10,
+    skills: Object.fromEntries(SKILLS.map(skill => [skill.id, 1])),
+    terrain: [
+      // Gallery: the scout steps off the right lip. The crew must turn west.
+      [167, 168, 213, 13, 2], [30, 144, 77, 14, 2], [371, 229, 113, 4, 2],
+      // Crown: cross the notch, bore through the soft roof, cut out sideways.
+      [463, 65, 22, 164, 2], [464, 65, 134, 12, 2], [641, 65, 88, 14],
+      [641, 65, 10, 54, 2], [729, 0, 59, 83, 2], [642, 119, 255, 12, 2], [743, 83, 22, 36],
+      // Kiln, westbound: flat span, clay seam with a recessed seat, diagonal undercut.
+      [789, 250, 77, 12, 2], [652, 250, 66, 12, 2], [643, 262, 10, 10, 2],
+      [525, 250, 118, 12, 2], [700, 219, 108, 9, 2], [383, 250, 142, 50],
+      [393, 235, 28, 27, 2], [335, 323, 190, 12, 2], [227, 337, 108, 12, 2], [308, 289, 14, 48],
+      // Roots: the wind catches only a Drifter; the overhang turns the scout west.
+      [316, 351, 405, 7, 2], [347, 351, 7, 42, 2],
+      [32, 393, 208, 30, 2], [352, 393, 504, 30, 2], [853, 350, 12, 43, 2], [828, 346, 37, 8, 2],
+    ],
+    gates: [{ rect: [72, 94, 10, 50], switch: [807, 119] },
+      { rect: [154, 329, 14, 64], switch: [401, 393] }],
+    portals: [{ from: [46, 144], to: [844, 237] }, { from: [363, 393], to: [212, 374] }],
+    wind: [[815, 257, 112, 136, -1]], water: [[719, 393, 82, 30]],
+    hazards: [[146, 222, 45, 9], [256, 260, 125, 9], [720, 268, 67, 9], [411, 391, 300, 32]],
+    signs: [[579, 65, 'CROWN →'], [347, 168, 'LAST HAT'], [186, 168, 'LIFT ←'],
+      [647, 250, 'KILN SEAM'], [517, 250, 'SOFT CLAY'], [316, 289, 'THE BELL'], [746, 393, 'HOT ←']],
+  },
+];

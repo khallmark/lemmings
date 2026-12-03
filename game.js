@@ -1,5 +1,5 @@
 import { Game, WIDTH, HEIGHT, TICK_RATE } from './engine.js';
-import { LEVELS, SKILLS } from './levels.js';
+import { LEVELS as CLASSIC, UNDERBOUGH, SKILLS } from './levels.js';
 import { Renderer } from './renderer.js';
 import { Soundscape, TRACKS } from './audio.js';
 
@@ -9,6 +9,10 @@ const skillName = id => SKILLS.find(skill => skill.id === id)?.name || id;
 const canvas = $('world');
 const renderer = new Renderer(canvas);
 const modal = $('modal');
+const preview = new URL(location.href).searchParams.get('campaign') === 'underbough-preview';
+const LEVELS = preview ? UNDERBOUGH : CLASSIC;
+const saveKey = preview ? 'gnomes-underbough-preview' : 'lemmings';
+const medal = (level, saved) => saved === level.total ? 'Perfect rescue!' : saved >= level.mastery ? 'Relay mastered!' : '';
 let game, levelIndex = 0, selected = 'basher', paused = false, speed = 1;
 let hovered = null, pointer = null, keyboardTarget = null, lastTime = 0, accumulator = 0;
 let following = null;
@@ -16,7 +20,7 @@ let audio, score, sound = false, resultShown = false;
 // Keep legacy storage keys so the Gnomes rebrand preserves existing saves.
 let progress = {};
 try {
-  const stored = JSON.parse(localStorage.getItem('lemmings-progress') || '{}');
+  const stored = JSON.parse(localStorage.getItem(`${saveKey}-progress`) || '{}');
   if (stored && typeof stored === 'object' && !Array.isArray(stored)) {
     for (const [key, value] of Object.entries(stored)) {
       if (LEVELS[key] && Number.isInteger(value) && value >= 0 && value <= LEVELS[key].total) progress[key] = value;
@@ -26,7 +30,7 @@ try {
 
 const records = {};
 try {
-  const stored = JSON.parse(localStorage.getItem('lemmings-records') || '{}');
+  const stored = JSON.parse(localStorage.getItem(`${saveKey}-records`) || '{}');
   LEVELS.forEach((level, i) => {
     const ticks = stored?.[i]?.ticks;
     if (Number.isInteger(ticks) && ticks > 0 && ticks <= level.time * TICK_RATE) records[i] = { ticks };
@@ -82,7 +86,7 @@ function loadLevel(index, first = false) {
   const url = new URL(location.href);
   url.searchParams.set('level', index + 1);
   history.replaceState(null, '', url);
-  try { localStorage.setItem('lemmings-last-level', String(index)); } catch { /* Returning to an expedition is optional. */ }
+  try { localStorage.setItem(`${saveKey}-last-level`, String(index)); } catch { /* Returning to an expedition is optional. */ }
   $('share').textContent = 'Copy level link';
   game = new Game(LEVELS[index]);
   $('skills').style.setProperty('--skill-columns', Math.min(8, Object.keys(game.skills).length));
@@ -94,7 +98,7 @@ function loadLevel(index, first = false) {
   $('viewport').classList.remove('zoomed');
   $('viewport').scrollTop = 0;
   $('viewport').scrollLeft = 0;
-  $('level-meta').textContent = `Level ${pad(index + 1)} / ${pad(LEVELS.length)} · ${game.level.theme}`;
+  $('level-meta').textContent = `${preview ? 'Underbough preview' : 'Level'} ${pad(index + 1)} / ${pad(LEVELS.length)} · ${game.level.theme}`;
   $('level-title').textContent = game.level.name;
   $('goal').textContent = `Save ${game.level.need} of ${game.level.total} gnomes`;
   $('saved-goal').textContent = `/ ${pad(game.level.need)} needed`;
@@ -119,7 +123,7 @@ function updateUI() {
   $('track-name').textContent = `Original score: ${TRACKS[track].name}`;
   $('out').textContent = `${pad(game.released)} / ${pad(game.level.total)}`;
   $('saved').textContent = pad(game.saved);
-  $('goal').textContent = game.saved >= game.level.need ? '✓ Goal met — rescue more for a perfect run!' : `Save ${game.level.need} of ${game.level.total} gnomes`;
+  $('goal').textContent = game.saved >= game.level.need ? `✓ ${medal(game.level, game.saved) || 'Goal met — rescue more for a perfect run!'}` : `Save ${game.level.need} of ${game.level.total} gnomes`;
   $('lost').textContent = pad(game.dead);
   $('crowd-status').textContent = `${game.released - game.saved - game.dead} in the field · ${game.level.total - game.released} waiting${game.releaseHeld ? ' · Entrance held' : ''}`;
   $('crystals').hidden = !game.level.crystals?.length;
@@ -162,13 +166,20 @@ function openModal(title, html) {
 
 function levelMenu() {
   const completed = LEVELS.filter((level, i) => progress[i] >= level.need).length;
-  const perfect = LEVELS.filter((level, i) => progress[i] === level.total).length;
+  const stars = LEVELS.filter((level, i) => medal(level, progress[i])).length;
   const next = LEVELS.findIndex((level, i) => !(progress[i] >= level.need));
-  openModal('A little adventure awaits', `<p class="dialog-copy"><strong>${completed}/${LEVELS.length} completed · ★ ${perfect} perfect rescues</strong><br>Every level is open to explore. Your best rescues are saved on this browser.</p>
-    <div class="menu-tools"><label>Chapter <select id="chapter"><option value="all">All expeditions</option><option value="0">1 · The old paths</option><option value="1">2 · New horizons</option><option value="2">3 · Crystal frontiers</option><option value="3">4 · The encore</option><option value="4">5 · The clockwork garden</option></select></label><label>Search <input id="level-search" type="search" placeholder="Name or skill"></label></div>
+  openModal(preview ? 'The Underbough Ascent · Preview' : 'Classic expeditions', `<p class="dialog-copy"><strong>${completed}/${LEVELS.length} completed · ★ ${stars} ${preview ? 'relay medals' : 'perfect rescues'}</strong><br>${preview ? 'Two playable prototypes. Master the aqueduct, then try the sixteen-skill relay.' : 'Every level is open to explore. Your best rescues are saved on this browser.'}</p>
+    <div class="menu-tools"><button id="switch-campaign">${preview ? '← Return to Classic' : 'Try the Underbough preview →'}</button></div>
+    <div class="menu-tools"><label ${preview ? 'hidden' : ''}>Chapter <select id="chapter"><option value="all">All expeditions</option><option value="0">1 · The old paths</option><option value="1">2 · New horizons</option><option value="2">3 · Crystal frontiers</option><option value="3">4 · The encore</option><option value="4">5 · The clockwork garden</option></select></label><label>Search <input id="level-search" type="search" placeholder="Name or skill"></label></div>
     <div class="menu-tools"><label><input id="unfinished" type="checkbox"> Unfinished only</label>${next < 0 ? '' : `<button data-level="${next}">Continue campaign → ${pad(next + 1)}</button>`}</div>
     <p id="no-levels" class="dialog-copy" hidden>No expeditions match. Try another chapter or search.</p>
-    <div class="level-list">${LEVELS.map((level, i) => `<button class="level-card" data-level="${i}"><small>${pad(i + 1)} · ${level.difficulty}</small>${level.name}<small>Save ${level.need} of ${level.total}</small><span class="best">${progress[i] === level.total ? '★ Perfect rescue!' : progress[i] === undefined ? 'Not completed yet' : `✓ Best: ${progress[i]} rescued`}</span>${records[i] ? `<small>Fastest ${(records[i].ticks / TICK_RATE).toFixed(1)}s${records[i].skills === undefined ? '' : ` · Fewest skills ${records[i].skills}`}${level.crystals?.length ? ` · ◆ ${records[i].gems || 0}/${level.crystals.length}` : ''}</small>` : ''}</button>`).join('')}</div>`);
+    <div class="level-list">${LEVELS.map((level, i) => `<button class="level-card" data-level="${i}"><small>${pad(i + 1)} · ${level.difficulty}</small>${level.name}<small>Save ${level.need} of ${level.total}</small><span class="best">${medal(level, progress[i]) ? `★ ${medal(level, progress[i])}` : progress[i] === undefined ? 'Not completed yet' : `✓ Best: ${progress[i]} rescued`}</span>${records[i] ? `<small>Fastest ${(records[i].ticks / TICK_RATE).toFixed(1)}s${records[i].skills === undefined ? '' : ` · Fewest skills ${records[i].skills}`}${level.crystals?.length ? ` · ◆ ${records[i].gems || 0}/${level.crystals.length}` : ''}</small>` : ''}</button>`).join('')}</div>`);
+  $('switch-campaign').onclick = () => {
+    const change = () => location.assign(preview ? './' : '?campaign=underbough-preview');
+    if (game.status !== 'running') return change();
+    modal.close();
+    confirmAction('Change campaign?', 'This attempt will restart. Your completed rescues are kept.', 'Change campaign', change);
+  };
   const filterLevels = () => {
     for (const card of $('modal-content').querySelectorAll('.level-card')) {
       const index = Number(card.dataset.level), level = LEVELS[index];
@@ -228,8 +239,8 @@ function results() {
   if (won) {
     progress[levelIndex] = Math.max(progress[levelIndex] || 0, game.saved);
     records[levelIndex] = { ticks: Math.min(records[levelIndex]?.ticks ?? Infinity, game.tick), skills: Math.min(records[levelIndex]?.skills ?? Infinity, used), gems: Math.max(records[levelIndex]?.gems || 0, game.crystals.size) };
-    try { localStorage.setItem('lemmings-records', JSON.stringify(records)); } catch { /* Records are optional. */ }
-    try { localStorage.setItem('lemmings-progress', JSON.stringify(progress)); } catch { /* Storage is optional. */ }
+    try { localStorage.setItem(`${saveKey}-records`, JSON.stringify(records)); } catch { /* Records are optional. */ }
+    try { localStorage.setItem(`${saveKey}-progress`, JSON.stringify(progress)); } catch { /* Storage is optional. */ }
   }
   const complete = won && LEVELS.every((level, i) => progress[i] >= level.need);
   $('briefing').hidden = false;
@@ -237,7 +248,8 @@ function results() {
   $('replay').hidden = !won;
   $('result-stats').textContent = `Skills used: ${used}${won ? ` · Fewest in a win: ${records[levelIndex].skills}` : ''}`;
   if (game.level.crystals?.length) $('result-stats').textContent += ` · ◆ ${game.crystals.size}/${game.level.crystals.length}${game.crystals.size === game.level.crystals.length ? ' All crystals!' : ''}`;
-  $('briefing-kicker').textContent = won ? complete ? 'Every expedition completed!' : game.saved === game.level.total ? '★ Perfect rescue — everyone survived!' : 'A little victory!' : 'There’s another way.';
+  const award = medal(game.level, game.saved);
+  $('briefing-kicker').textContent = won ? complete ? (preview ? 'Both Underbough relays mastered!' : 'Every expedition completed!') : award ? `★ ${award}` : 'A little victory!' : 'There’s another way.';
   $('briefing-title').textContent = won ? complete ? 'You brought them home.' : 'Home, sweet home.' : 'Let’s try a new plan.';
   $('briefing-copy').textContent = `${game.saved} of ${game.level.total} gnomes rescued. ${won ? 'The kettle is on. Hats off to you.' : `You needed ${game.level.need}. ${game.tick >= game.level.time * TICK_RATE ? 'Time ran out.' : 'Try pausing to plan your next move.'}`}`;
   $('briefing-foot').textContent = won ? `Time: ${(game.tick / TICK_RATE).toFixed(1)}s · Fastest win: ${(records[levelIndex].ticks / TICK_RATE).toFixed(1)}s` : game.level.hint;
@@ -437,9 +449,9 @@ function frame(now) {
 const linkedLevel = Number(new URL(location.href).searchParams.get('level')) - 1;
 let lastLevel = 0;
 try {
-  const stored = Number(localStorage.getItem('lemmings-last-level'));
+  const stored = Number(localStorage.getItem(`${saveKey}-last-level`));
   if (Number.isInteger(stored) && LEVELS[stored]) lastLevel = stored;
 } catch { /* Storage is optional. */ }
 const initialLevel = Number.isInteger(linkedLevel) && LEVELS[linkedLevel] ? linkedLevel : lastLevel;
-loadLevel(initialLevel, initialLevel === 0);
+loadLevel(initialLevel, !preview && initialLevel === 0);
 requestAnimationFrame(frame);

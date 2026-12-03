@@ -60,6 +60,13 @@ export class Renderer {
         ctx.fillStyle = '#718956'; ctx.fillRect(xx + 17, y - 4, 2, 4); ctx.fillRect(xx + 20, y - 7, 2, 7);
       }
     }
+    ctx.textAlign = 'center'; ctx.font = 'bold 9px monospace';
+    for (const [x, y, text] of game.level.signs || []) {
+      const width = Math.ceil(ctx.measureText(text).width) + 10;
+      ctx.fillStyle = '#a38163'; ctx.fillRect(x - 1, y - 39, 2, 39);
+      ctx.fillStyle = '#473340'; ctx.fillRect(x - width / 2, y - 50, width, 13);
+      ctx.fillStyle = '#eccaa0'; ctx.fillText(text, x, y - 40);
+    }
   }
 
   terrain(game) {

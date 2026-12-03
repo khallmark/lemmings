@@ -1,8 +1,8 @@
 # Gnomes
 
 Small hats. Clever plans. An original browser-based rescue puzzle game inspired
-by Lemmings, starring bearded woodland workers: **36 authored
-puzzles, 16 skills, five original synthesized music themes**, and a campaign of
+by Lemmings, starring bearded woodland workers: **36 Classic puzzles, two
+Underbough prototypes, 16 skills, five original synthesized music themes**, and a campaign of
 tunnels, bridges, water, wind, portals, switches, springs, conveyors, timed traps,
 moving saws, and crystals.
 No build step, backend, images, or JavaScript dependencies required.
@@ -61,6 +61,13 @@ housings mark the danger area. Time a Shield or construct a raised bypass;
 vertical blades and combined conveyor routes make the later puzzles harder.
 The fifth original score, Mushroom minuet, follows this chapter automatically.
 
+**Level select → Try the Underbough preview** opens two tougher standalone
+relays. In [Six Seconds West](https://khallmark.github.io/lemmings/?campaign=underbough-preview&level=1),
+one scout opens a safe road for five others. [The Hollow Bell](https://khallmark.github.io/lemmings/?campaign=underbough-preview&level=2)
+gives you one of each skill across four floors. Ten rescues earn its relay medal;
+the intended route leaves two volunteers behind. Both support pause, step and
+entrance holds. Preview records and last-played levels are separate from Classic.
+
 Each level has a rescue target, time limit, and finite skill inventory. The result
 appears when everyone has exited or died, or time expires. Every level is available
 from Level select. Best successful rescue counts persist in localStorage on the
@@ -89,7 +96,7 @@ npm test
 - `renderer.js` — Canvas pixel art, terrain caching, characters, and particles.
 - `game.js` — browser input, menus, playback, audio orchestration, and saved records.
 - `audio.js` — original procedural melody, bass, percussion, and event effects.
-- `game.test.js` — complete legal-input solutions for all 36 levels, plus
+- `game.test.js` — legal-input solutions for all Classic and preview puzzles, plus
   fall boundaries, steel, inventory, bombs, nuke, timeout, and reset checks.
 - `expansion.test.js` — expanded skills, environmental mechanics, entrance holds.
 
