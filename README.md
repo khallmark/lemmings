@@ -9,6 +9,13 @@ No build step, backend, images, or JavaScript dependencies required.
 
 **[Play on GitHub Pages](https://khallmark.github.io/lemmings/)**
 
+**[Watch the demo tour](https://khallmark.github.io/lemmings/?demo=1)** to see the
+guide play all 38 expeditions with real skills, including the sixteen-job Hollow
+Bell relay. It starts at 3× speed, shows which gnome gets each skill, and moves on
+after each rescue. Pause, step, slow it down, or jump to any puzzle. **Watch demo
+tour** at a briefing starts there; **Play this level** leaves the tour with a fresh
+puzzle. Watching never counts toward your records or changes your last-played level.
+
 ## Play the game
 
 Serve this directory with any static HTTP server. With Python 3 installed:
@@ -94,6 +101,7 @@ npm test
 - `engine.js` — deterministic 30 Hz simulation and pixel terrain collision map.
 - `levels.js` — original level layouts, inventories, goals, and skill descriptions.
 - `renderer.js` — Canvas pixel art, terrain caching, characters, and particles.
+- `demo.js` — tick-timed player inputs for the Classic and Underbough demo tour.
 - `game.js` — browser input, menus, playback, audio orchestration, and saved records.
 - `audio.js` — original procedural melody, bass, percussion, and event effects.
 - `game.test.js` — legal-input solutions for all Classic and preview puzzles, plus

@@ -26,6 +26,11 @@
     </section>
 
     <section class="game-shell" aria-label="Gnomes game">
+      <div class="tour-bar" id="tour" hidden>
+        <div><strong>Demo tour</strong> <span id="tour-action" role="status"></span></div>
+        <select id="tour-level" aria-label="Choose a demo expedition"></select>
+        <button id="tour-next">Next →</button><a id="tour-play" href="./">Play this level</a>
+      </div>
       <div class="status-bar">
         <div><span class="status-label">Out</span><strong id="out">00 / 10</strong></div>
         <div><span class="status-label">Saved</span><strong id="saved">00</strong><span id="saved-goal">/ 08 needed</span></div>
@@ -44,6 +49,7 @@
             <p id="briefing-copy">They keep walking. You make the plan. Give your little friends the right skills and guide them safely home.</p>
             <small id="result-stats" hidden></small>
             <button class="primary" id="start">Let’s go! <span aria-hidden="true">▶</span></button>
+            <a id="watch-demo" href="?demo=1">Watch demo tour</a>
             <button id="replay" hidden>Replay for a better record ↻</button>
             <small id="briefing-foot">16 useful skills · A lot of little lives</small>
           </div>

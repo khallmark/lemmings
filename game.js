@@ -2,6 +2,7 @@ import { Game, WIDTH, HEIGHT, TICK_RATE } from './engine.js';
 import { LEVELS as CLASSIC, UNDERBOUGH, SKILLS } from './levels.js';
 import { Renderer } from './renderer.js';
 import { Soundscape, TRACKS } from './audio.js';
+import { driveDemo } from './demo.js';
 
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
@@ -9,11 +10,14 @@ const skillName = id => SKILLS.find(skill => skill.id === id)?.name || id;
 const canvas = $('world');
 const renderer = new Renderer(canvas);
 const modal = $('modal');
-const preview = new URL(location.href).searchParams.get('campaign') === 'underbough-preview';
-const LEVELS = preview ? UNDERBOUGH : CLASSIC;
+const params = new URL(location.href).searchParams;
+const demo = params.get('demo') === '1';
+const preview = params.get('campaign') === 'underbough-preview';
+const LEVELS = demo ? [...CLASSIC, ...UNDERBOUGH] : preview ? UNDERBOUGH : CLASSIC;
 const saveKey = preview ? 'gnomes-underbough-preview' : 'lemmings';
 const medal = (level, saved) => saved === level.total ? 'Perfect rescue!' : saved >= level.mastery ? 'Relay mastered!' : '';
-let game, levelIndex = 0, selected = 'basher', paused = false, speed = 1;
+let game, levelIndex = 0, selected = 'basher', paused = false, speed = demo ? 3 : 1;
+let intermission = 0;
 let hovered = null, pointer = null, keyboardTarget = null, lastTime = 0, accumulator = 0;
 let following = null;
 let audio, score, sound = false, resultShown = false;
@@ -72,7 +76,7 @@ SKILLS.forEach((skill, index) => {
 });
 
 function chooseSkill(id) {
-  if (!(game.skills[id] > 0)) return;
+  if (demo || !(game.skills[id] > 0)) return;
   selected = id;
   const skill = SKILLS.find(s => s.id === id);
   $('hint').textContent = skill.help;
@@ -86,11 +90,15 @@ function loadLevel(index, first = false) {
   const url = new URL(location.href);
   url.searchParams.set('level', index + 1);
   history.replaceState(null, '', url);
-  try { localStorage.setItem(`${saveKey}-last-level`, String(index)); } catch { /* Returning to an expedition is optional. */ }
+  if (!demo) {
+    try { localStorage.setItem(`${saveKey}-last-level`, String(index)); } catch { /* Returning to an expedition is optional. */ }
+    $('watch-demo').href = `?demo=1&level=${index + 1 + (preview ? CLASSIC.length : 0)}`;
+    speed = 1;
+  }
   $('share').textContent = 'Copy level link';
   game = new Game(LEVELS[index]);
   $('skills').style.setProperty('--skill-columns', Math.min(8, Object.keys(game.skills).length));
-  paused = false; speed = 1; resultShown = false; hovered = null; keyboardTarget = null; pointer = null;
+  paused = false; resultShown = false; hovered = null; keyboardTarget = null; pointer = null;
   accumulator = 0;
   following = null;
   selected = Object.keys(game.skills).find(id => !['bomber', 'blocker'].includes(id)) || 'blocker';
@@ -105,10 +113,20 @@ function loadLevel(index, first = false) {
   $('hint').textContent = game.level.hint;
   $('selection-note').textContent = 'Select a skill. Click a gnome.';
   $('release').value = 5; $('release-value').textContent = 5;
-  $('briefing').hidden = false;
+  $('briefing').hidden = demo;
   $('result-stats').hidden = true;
   $('replay').hidden = true;
-  if (!first) {
+  if (demo) {
+    const underbough = index >= CLASSIC.length;
+    $('level-meta').textContent = `${underbough ? 'Underbough' : 'Classic'} · Demo ${pad(index + 1)} / ${LEVELS.length} · ${game.level.theme}`;
+    $('tour-level').value = index;
+    $('tour-play').href = underbough ? `?campaign=underbough-preview&level=${index - CLASSIC.length + 1}` : `?level=${index + 1}`;
+    $('tour-action').textContent = 'Opening the entrance';
+    $('selection-note').textContent = 'Watching the guide. Your records are unchanged.';
+    selected = null;
+    intermission = 0;
+    game.start();
+  } else if (!first) {
     $('briefing-kicker').textContent = `Level ${pad(index + 1)} · ${game.level.difficulty}`;
     $('briefing-title').textContent = game.level.name;
     $('briefing-copy').textContent = game.level.hint;
@@ -144,15 +162,15 @@ function updateUI() {
   $('follow').textContent = following === null ? 'Follow gnome' : `Following #${following + 1}`;
   $('zoom').setAttribute('aria-pressed', String($('viewport').classList.contains('zoomed')));
   $('zoom').textContent = $('viewport').classList.contains('zoomed') ? 'Zoom out' : 'Zoom in';
-  $('hold').disabled = game.nuking || game.released === game.level.total || ['won', 'lost'].includes(game.status);
+  $('hold').disabled = demo || game.nuking || game.released === game.level.total || ['won', 'lost'].includes(game.status);
   $('hold').setAttribute('aria-pressed', String(game.releaseHeld));
   $('hold').textContent = game.releaseHeld ? 'Release entrance' : 'Hold entrance';
-  $('nuke').disabled = game.status !== 'running' || game.nuking;
+  $('nuke').disabled = demo || game.status !== 'running' || game.nuking;
   for (const button of $('skills').children) {
     const count = game.skills[button.dataset.skill] || 0;
     button.hidden = !(button.dataset.skill in game.level.skills);
     button.querySelector('.count').textContent = pad(count);
-    button.disabled = !count;
+    button.disabled = demo || !count;
     button.setAttribute('aria-pressed', String(button.dataset.skill === selected));
     button.setAttribute('aria-label', `${SKILLS.find(s => s.id === button.dataset.skill).name}, ${count} remaining`);
   }
@@ -165,6 +183,7 @@ function openModal(title, html) {
 }
 
 function levelMenu() {
+  if (demo) { $('tour-level').focus(); return; }
   const completed = LEVELS.filter((level, i) => progress[i] >= level.need).length;
   const stars = LEVELS.filter((level, i) => medal(level, progress[i])).length;
   const next = LEVELS.findIndex((level, i) => !(progress[i] >= level.need));
@@ -225,7 +244,7 @@ function confirmAction(title, copy, label, action) {
 }
 
 function restart() {
-  if (game.status === 'running') confirmAction('Another way home?', 'Restart this level with a fresh group and all your skills restored.', 'Restart level', () => loadLevel(levelIndex));
+  if (!demo && game.status === 'running') confirmAction('Another way home?', 'Restart this level with a fresh group and all your skills restored.', 'Restart level', () => loadLevel(levelIndex));
   else loadLevel(levelIndex);
 }
 
@@ -235,6 +254,11 @@ function results() {
   $('viewport').scrollTop = 0; $('viewport').scrollLeft = 0;
   paused = false;
   const won = game.status === 'won';
+  if (demo) {
+    $('tour-action').textContent = `${game.saved}/${game.level.total} rescued · ${won ? 'Next expedition shortly' : 'Route failed'}`;
+    if (won) intermission = 3000;
+    return;
+  }
   const used = Object.entries(game.level.skills).reduce((sum, [id, count]) => sum + count - game.skills[id], 0);
   if (won) {
     progress[levelIndex] = Math.max(progress[levelIndex] || 0, game.saved);
@@ -270,7 +294,7 @@ function nearest(x, y) {
 }
 
 function assign(id) {
-  if (!game.lemmings.some(w => w.id === id && targetable(w))) return;
+  if (demo || !game.lemmings.some(w => w.id === id && targetable(w))) return;
   if (game.assign(id, selected)) {
     announce(`${skillName(selected)} assigned. ${game.skills[selected]} remaining.`);
     $('selection-note').textContent = `${skillName(selected)} assigned! ${game.skills[selected]} left.`;
@@ -316,9 +340,18 @@ $('start').onclick = () => {
   updateUI();
 };
 $('pause').onclick = () => { if (game.status === 'running') { paused = !paused; updateUI(); } };
+function tick() {
+  if (game.status !== 'running') return;
+  if (demo) {
+    const held = game.releaseHeld;
+    driveDemo(game);
+    if (game.releaseHeld !== held) $('tour-action').textContent = game.releaseHeld ? 'Holding the entrance' : 'Releasing the crew';
+  }
+  game.update();
+}
 $('step').onclick = () => {
   if (game.status !== 'running') return;
-  paused = true; accumulator = 0; game.update(); updateUI();
+  paused = true; accumulator = 0; tick(); updateUI();
 };
 $('speed').onclick = () => { speed = speed === 1 ? 3 : speed === 3 ? .5 : 1; updateUI(); };
 $('hold').onclick = () => { game.releaseHeld = !game.releaseHeld; updateUI(); };
@@ -419,10 +452,19 @@ function frame(now) {
   score?.update(active && sound && $('music-enabled').checked, $('track').value === 'auto' ? levelIndex : Number($('track').value) * 8);
   if (active) {
     accumulator += delta * speed;
-    while (accumulator >= 1000 / TICK_RATE) { game.update(); accumulator -= 1000 / TICK_RATE; }
+    while (accumulator >= 1000 / TICK_RATE) { tick(); accumulator -= 1000 / TICK_RATE; }
   } else accumulator = 0;
+  if (intermission > 0 && !modal.open && !document.hidden) {
+    intermission -= delta;
+    if (intermission <= 0) loadLevel((levelIndex + 1) % LEVELS.length);
+  }
   for (const event of game.events.splice(0)) {
     renderer.effect(event); tone(event.type === 'lost' && event.x === undefined ? 'defeat' : event.type, event);
+    if (demo && event.type === 'assign') {
+      selected = event.skill;
+      keyboardTarget = event.id;
+      $('tour-action').textContent = `#${event.id + 1} · ${skillName(selected)}`;
+    }
     if (event.type === 'switch') announce('Pressure switch activated. A gate is now open.');
     if (event.type === 'warning') announce(`${event.remaining} seconds remaining.`);
     if (event.type === 'crystal') announce(`Crystal collected. ${game.crystals.size} found.${game.exitOpen ? ' Home is unlocked.' : ' Find the remaining crystals.'}`);
@@ -446,11 +488,22 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
-const linkedLevel = Number(new URL(location.href).searchParams.get('level')) - 1;
+if (demo) {
+  document.body.classList.add('demo');
+  $('tour').hidden = false;
+  $('levels-button').hidden = true;
+  $('release').disabled = true;
+  $('pause-label').querySelector('span').textContent = 'Resume or step to watch the next move.';
+  canvas.setAttribute('aria-label', 'Demo playfield. Arrow keys inspect gnomes. Space pauses playback.');
+  LEVELS.forEach((level, i) => $('tour-level').add(new Option(`${pad(i + 1)} · ${level.name}`, i)));
+  $('tour-level').onchange = () => loadLevel(Number($('tour-level').value));
+  $('tour-next').onclick = () => loadLevel((levelIndex + 1) % LEVELS.length);
+}
+const linkedLevel = Number(params.get('level')) - 1;
 let lastLevel = 0;
 try {
   const stored = Number(localStorage.getItem(`${saveKey}-last-level`));
-  if (Number.isInteger(stored) && LEVELS[stored]) lastLevel = stored;
+  if (!demo && Number.isInteger(stored) && LEVELS[stored]) lastLevel = stored;
 } catch { /* Storage is optional. */ }
 const initialLevel = Number.isInteger(linkedLevel) && LEVELS[linkedLevel] ? linkedLevel : lastLevel;
 loadLevel(initialLevel, !preview && initialLevel === 0);

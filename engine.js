@@ -81,7 +81,7 @@ export class Game {
       w.steps = 0;
     }
     this.skills[skill]--;
-    this.events.push({ type: 'assign', skill, x: w.x, y: w.y });
+    this.events.push({ type: 'assign', id, skill, x: w.x, y: w.y });
     return true;
   }
 

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Game } from './engine.js';
 import { LEVELS, UNDERBOUGH } from './levels.js';
+import { driveDemo, routes } from './demo.js';
 
 function run(game, act = () => {}) {
   game.start();
@@ -121,33 +122,26 @@ test('encore puzzles require player intervention, not just waiting', () => {
   for (const level of LEVELS.slice(24)) assert.equal(run(new Game(level)).status, 'lost', level.name);
 });
 
-// Recorded controls: [simulation tick, worker id, assignment]. Entrance holds
-// stay on the same clock in omission runs, even when the route goes wrong.
-const relays = [
-  { holds: [], moves: [[29, 0, 'climber'], [359, 0, 'jumper'], [586, 0, 'turner'],
-    [628, 0, 'swimmer'], [856, 0, 'runner'], [884, 0, 'shield']] },
-  { holds: [[15, 1533], [1623, 2212], [2257, 3266]], moves: [
-    // Scout opens the crown and flue gates, then goes home.
-    [170, 0, 'climber'], [530, 0, 'jumper'], [601, 0, 'digger'], [693, 0, 'basher'],
-    [836, 0, 'floater'], [1156, 0, 'runner'], [1199, 0, 'swimmer'], [1288, 0, 'shield'],
-    // Lookout turns the line. Two volunteers make the permanent kiln route.
-    [1680, 1, 'blocker'], [1866, 2, 'builder'], [2055, 2, 'platformer'], [2212, 2, 'stoner'],
-    [2988, 3, 'miner'], [3176, 3, 'bomber'], [3719, 1, 'walker'], [3732, 1, 'turner'],
-  ] },
-];
+test('the demo tours both campaigns, collects every crystal and leaves only the three sacrifice routes short of perfect', () => {
+  const losses = { 'Wrong way, little friends': 1, 'A little sacrifice': 2, 'The Hollow Bell': 2 };
+  for (const level of [...LEVELS, ...UNDERBOUGH]) {
+    const game = run(new Game(level), driveDemo);
+    assert.equal(game.status, 'won', level.name);
+    assert.equal(game.saved, level.total - (losses[level.name] || 0), level.name);
+    assert.equal(game.crystals.size, level.crystals?.length || 0, level.name);
+    const assignments = [...routes[level.name].moves.values()].flat().length;
+    assert.equal(game.events.filter(event => event.type === 'assign').length, assignments, `${level.name}: every input accepted`);
+  }
+});
 
-for (const [index, { moves, holds }] of relays.entries()) {
-  const level = UNDERBOUGH[index];
+for (const level of UNDERBOUGH) {
+  const { moves, holds } = routes[level.name];
   test(`${level.name}: the relay wins, but dropping any one job from this route misses quota`, () => {
     for (const omit of [null, ...Object.keys(level.skills)]) {
-      let next = 0;
       const g = run(new Game(level), game => {
         game.releaseHeld = holds.some(([start, end]) => start <= game.tick && game.tick < end);
-        if (moves[next]?.[0] !== game.tick) return;
-        const [, id, skill] = moves[next++];
-        if (skill !== omit) {
-          const assigned = game.assign(id, skill);
-          if (!omit) assert.ok(assigned, `${skill} rejected at tick ${game.tick}`);
+        for (const [id, skill] of moves.get(game.tick) || []) {
+          if (skill !== omit) game.assign(id, skill);
         }
       });
       if (omit) assert.equal(g.status, 'lost', `reference route still works without ${omit}`);
@@ -155,7 +149,6 @@ for (const [index, { moves, holds }] of relays.entries()) {
         assert.equal(g.status, 'won');
         assert.equal(g.saved, level.need);
         assert.equal(g.openGates.size, level.gates.length);
-        assert.equal(next, moves.length);
       }
     }
   });
