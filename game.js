@@ -143,7 +143,7 @@ function updateUI() {
   $('saved').textContent = pad(game.saved);
   $('goal').textContent = game.saved >= game.level.need ? `✓ ${medal(game.level, game.saved) || 'Goal met — rescue more for a perfect run!'}` : `Save ${game.level.need} of ${game.level.total} gnomes`;
   $('lost').textContent = pad(game.dead);
-  $('crowd-status').textContent = `${game.released - game.saved - game.dead} in the field · ${game.level.total - game.released} waiting${game.releaseHeld ? ' · Entrance held' : ''}`;
+  $('crowd-status').textContent = `${game.released - game.saved - game.dead} in the field · ${game.level.total - game.released} waiting`;
   $('crystals').hidden = !game.level.crystals?.length;
   $('crystals').textContent = `◆ Crystals ${game.crystals.size}/${game.level.crystals?.length || 0} · ${game.exitOpen ? 'Exit open' : `Need ${game.level.requiredCrystals} to unlock`}`;
   const seconds = Math.max(0, game.level.time - Math.floor(game.tick / TICK_RATE));
@@ -162,9 +162,6 @@ function updateUI() {
   $('follow').textContent = following === null ? 'Follow gnome' : `Following #${following + 1}`;
   $('zoom').setAttribute('aria-pressed', String($('viewport').classList.contains('zoomed')));
   $('zoom').textContent = $('viewport').classList.contains('zoomed') ? 'Zoom out' : 'Zoom in';
-  $('hold').disabled = demo || game.nuking || game.released === game.level.total || ['won', 'lost'].includes(game.status);
-  $('hold').setAttribute('aria-pressed', String(game.releaseHeld));
-  $('hold').textContent = game.releaseHeld ? 'Release entrance' : 'Hold entrance';
   $('nuke').disabled = demo || game.status !== 'running' || game.nuking;
   for (const button of $('skills').children) {
     const count = game.skills[button.dataset.skill] || 0;
@@ -234,7 +231,7 @@ function help() {
     <h3>In this expedition</h3><p class="dialog-copy">${game.level.hint}</p>
     ${Object.entries(mechanics).filter(([key]) => game.level[key]?.length).map(([, text]) => `<p class="dialog-copy">${text}</p>`).join('')}
     <div class="guide">${SKILLS.filter(s => s.id in game.level.skills).map(s => { const i = SKILLS.indexOf(s); return `<div><strong>${i >= 8 ? 'Shift+' : ''}${i % 8 + 1} · ${s.name}</strong><p>${s.help}</p></div>`; }).join('')}</div>
-    <p class="dialog-copy" style="margin-top:22px"><b>Controls:</b> 1–8 select classic skills; Shift+1–8 select expansion skills. Space pauses; F cycles 1×, 3×, 0.5×; period steps one tick; R restarts. Focus the field and use ←/→ to select a gnome, Enter to assign. Skills work while paused. Hold entrance stops new releases, not the clock. Direction filtering separates overlapping gnomes. Zoom magnifies the field; scroll to explore, or Follow a keyboard-selected gnome.</p>`);
+    <p class="dialog-copy" style="margin-top:22px"><b>Controls:</b> 1–8 select classic skills; Shift+1–8 select expansion skills. Space pauses; F cycles 1×, 3×, 0.5×; period steps one tick; R restarts. Focus the field and use ←/→ to select a gnome, Enter to assign. Skills work while paused. The hatch keeps dropping gnomes while the clock runs. Release rate changes their spacing; Pause freezes the whole field. Direction filtering separates overlapping gnomes. Zoom magnifies the field; scroll to explore, or Follow a keyboard-selected gnome.</p>`);
 }
 
 function confirmAction(title, copy, label, action) {
@@ -342,11 +339,7 @@ $('start').onclick = () => {
 $('pause').onclick = () => { if (game.status === 'running') { paused = !paused; updateUI(); } };
 function tick() {
   if (game.status !== 'running') return;
-  if (demo) {
-    const held = game.releaseHeld;
-    driveDemo(game);
-    if (game.releaseHeld !== held) $('tour-action').textContent = game.releaseHeld ? 'Holding the entrance' : 'Releasing the crew';
-  }
+  if (demo) driveDemo(game);
   game.update();
 }
 $('step').onclick = () => {
@@ -354,7 +347,6 @@ $('step').onclick = () => {
   paused = true; accumulator = 0; tick(); updateUI();
 };
 $('speed').onclick = () => { speed = speed === 1 ? 3 : speed === 3 ? .5 : 1; updateUI(); };
-$('hold').onclick = () => { game.releaseHeld = !game.releaseHeld; updateUI(); };
 $('direction').onchange = () => { keyboardTarget = null; hovered = null; };
 $('share').onclick = async () => {
   try { await navigator.clipboard.writeText(location.href); announce('Level link copied.'); $('share').textContent = 'Link copied ✓'; }
@@ -389,8 +381,7 @@ $('restart').onclick = restart;
 $('replay').onclick = () => loadLevel(levelIndex);
 $('nuke').onclick = () => confirmAction('End this attempt?', 'Stop releasing gnomes and explode those still outside. Already rescued gnomes are safe. If you met the rescue goal, this still completes the level.', 'Nuke remaining', () => { game.nuke(); paused = false; updateUI(); });
 $('release').oninput = event => {
-  game.releaseInterval = 85 - Number(event.target.value) * 8;
-  game.spawnIn = Math.min(game.spawnIn, game.releaseInterval);
+  game.setReleaseRate(event.target.valueAsNumber);
   $('release-value').textContent = event.target.value;
 };
 $('levels-button').onclick = levelMenu;

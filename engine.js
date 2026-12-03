@@ -5,6 +5,9 @@ export const SAFE_FALL = 100;
 
 // Browser-independent, fixed-step simulation. Rendering never changes the world.
 export class Game {
+  #releaseInterval = 45;
+  #spawnIn = 15;
+
   constructor(level) {
     this.level = level;
     this.openGates = new Set();
@@ -18,9 +21,6 @@ export class Game {
     this.saved = 0;
     this.dead = 0;
     this.tick = 0;
-    this.releaseInterval = 45;
-    this.releaseHeld = false;
-    this.spawnIn = 15;
     this.status = 'ready';
     this.nuking = false;
     this.events = [];
@@ -48,6 +48,12 @@ export class Game {
   }
 
   start() { if (this.status === 'ready') this.status = 'running'; }
+
+  setReleaseRate(rate) {
+    if (!Number.isInteger(rate) || rate < 1 || rate > 10) return;
+    this.#releaseInterval = 85 - rate * 8;
+    this.#spawnIn = Math.min(this.#spawnIn, this.#releaseInterval);
+  }
 
   assign(id, skill) {
     const w = this.lemmings.find(w => w.id === id && w.alive);
@@ -113,12 +119,12 @@ export class Game {
     if (remaining > 0 && remaining <= 30 && Number.isInteger(remaining) && (remaining % 5 === 0 || remaining <= 5)) {
       this.events.push({ type: 'warning', remaining });
     }
-    if (!this.nuking && !this.releaseHeld && this.released < this.level.total && --this.spawnIn <= 0) {
+    if (!this.nuking && this.released < this.level.total && --this.#spawnIn <= 0) {
       this.lemmings.push({ id: this.released++, x: this.level.spawn[0], y: this.level.spawn[1],
         dir: this.level.direction || 1, state: 'fall', alive: true, fall: 0, vy: 0,
         climber: false, floater: false, bomb: 0, actionTick: 0, steps: 0 });
       this.events.push({ type: 'spawn', x: this.level.spawn[0], y: this.level.spawn[1] });
-      this.spawnIn = this.releaseInterval;
+      this.#spawnIn = this.#releaseInterval;
     }
     for (const w of this.lemmings) if (w.alive) this.move(w);
     const alive = this.lemmings.some(w => w.alive);

@@ -67,13 +67,11 @@ const solutions = [
   g => { for (const w of g.lemmings) if (w.alive && !w.runner) g.assign(w.id, 'runner'); },
   g => {
     const w = g.lemmings[0];
-    g.releaseHeld = g.released === 1 && w.x < 650;
     if (w?.state === 'walk' && w.x === 346 && g.skills.platformer === 2) g.assign(0, 'platformer');
     if (w?.state === 'walk' && w.x === 590 && g.skills.basher === 2) g.assign(0, 'basher');
   },
   g => { for (const w of g.lemmings) if (w.alive && !w.runner) g.assign(w.id, 'runner'); },
   g => {
-    g.releaseHeld = g.released === 1 && g.lemmings[0].x < 480;
     for (const w of g.lemmings) if (w.alive) {
       if (!w.runner) g.assign(w.id, 'runner');
       if (w.state === 'walk' && w.x === 430 && g.skills.basher === 2) g.assign(w.id, 'basher');
@@ -83,14 +81,12 @@ const solutions = [
   g => { for (const w of g.lemmings) if (w.alive && w.x === 300 && !w.shield) g.assign(w.id, 'shield'); },
   g => {
     const w = g.lemmings[0];
-    g.releaseHeld = g.released === 1 && w.x < 510;
     if (w?.state === 'walk' && w.x === 300 && g.skills.builder === 2) g.assign(0, 'builder');
     if (w?.state === 'walk' && w.x === 396 && w.y === 268 && g.skills.platformer === 2) g.assign(0, 'platformer');
   },
   g => { for (const w of g.lemmings) if (w.alive) { if (!w.swimmer) g.assign(w.id, 'swimmer'); if (w.x === 560 && !w.shield) g.assign(w.id, 'shield'); } },
   g => {
     const first = g.lemmings[0];
-    g.releaseHeld = g.released === 1 && first.x < 500;
     if (first?.state === 'walk' && first.x === 386 && g.skills.platformer === 2) g.assign(0, 'platformer');
     for (const w of g.lemmings) if (w.alive) {
       if (w.x >= 500 && !w.runner) g.assign(w.id, 'runner');
@@ -129,17 +125,16 @@ test('the demo tours both campaigns, collects every crystal and leaves only the 
     assert.equal(game.status, 'won', level.name);
     assert.equal(game.saved, level.total - (losses[level.name] || 0), level.name);
     assert.equal(game.crystals.size, level.crystals?.length || 0, level.name);
-    const assignments = [...routes[level.name].moves.values()].flat().length;
+    const assignments = [...routes[level.name].values()].flat().length;
     assert.equal(game.events.filter(event => event.type === 'assign').length, assignments, `${level.name}: every input accepted`);
   }
 });
 
 for (const level of UNDERBOUGH) {
-  const { moves, holds } = routes[level.name];
+  const moves = routes[level.name];
   test(`${level.name}: the relay wins, but dropping any one job from this route misses quota`, () => {
     for (const omit of [null, ...Object.keys(level.skills)]) {
       const g = run(new Game(level), game => {
-        game.releaseHeld = holds.some(([start, end]) => start <= game.tick && game.tick < end);
         for (const [id, skill] of moves.get(game.tick) || []) {
           if (skill !== omit) game.assign(id, skill);
         }

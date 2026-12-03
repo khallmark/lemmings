@@ -160,8 +160,7 @@ export class Renderer {
         c.fillRect(x, y - 7, width * left / (active ? hazard[5] : period - hazard[5]), 3);
       }
     }
-    this.entrance(game.level.spawn, game.released < game.level.total && !game.nuking && !game.releaseHeld,
-      game.releaseHeld && game.released < game.level.total && !game.nuking);
+    this.entrance(game.level.spawn, game.released < game.level.total && !game.nuking);
     this.exit(game.level.exit, time, game.exitOpen);
     for (const [i, [x, y]] of (game.level.crystals || []).entries()) if (!game.crystals.has(i)) {
       c.save(); c.translate(x, y + Math.sin(time / 12) * 2); c.rotate(Math.PI / 4);
@@ -202,7 +201,7 @@ export class Renderer {
     }
   }
 
-  entrance([x, y], open, held) {
+  entrance([x, y], open) {
     const c = this.ctx;
     c.fillStyle = '#383145'; c.fillRect(x - 24, y - 50, 48, 36);
     c.fillStyle = '#ad92b7'; c.fillRect(x - 28, y - 53, 56, 5); c.fillRect(x - 28, y - 18, 56, 5);
@@ -211,8 +210,7 @@ export class Renderer {
     c.fillStyle = open ? '#c1e88e' : '#937da0';
     c.fillRect(x - 5, y - 38, 10, 3); c.fillRect(x - 2, y - 35, 4, 7); c.fillRect(x - 5, y - 30, 10, 2);
     if (open) { c.fillStyle = '#7c6a88'; c.fillRect(x - 20, y - 13, 5, 14); c.fillRect(x + 15, y - 13, 5, 14); }
-    if (held) { c.fillStyle = '#ffd39a'; c.fillRect(x - 6, y - 40, 4, 12); c.fillRect(x + 2, y - 40, 4, 12); }
-    c.font = '9px monospace'; c.textAlign = 'center'; c.fillStyle = '#b2a1c5'; c.fillText(held ? 'HELD' : 'IN', x, y - 62);
+    c.font = '9px monospace'; c.textAlign = 'center'; c.fillStyle = '#b2a1c5'; c.fillText('IN', x, y - 62);
   }
 
   exit([x, y], time, open) {

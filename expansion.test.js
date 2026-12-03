@@ -11,16 +11,16 @@ function world(overrides = {}) {
 }
 function ticks(game, count) { for (let i = 0; i < count; i++) game.update(); }
 
-test('Holding the entrance freezes releases but not the crowd or the clock', () => {
-  const g = world({ total: 3 });
-  g.releaseHeld = true;
-  const x = g.lemmings[0].x, tick = g.tick, countdown = g.spawnIn;
-  ticks(g, 100);
-  assert.equal(g.released, 1); assert.equal(g.spawnIn, countdown);
-  assert.equal(g.tick, tick + 100); assert.equal(g.lemmings[0].x, x + 100);
-  g.releaseHeld = false;
-  ticks(g, countdown);
-  assert.equal(g.released, 2);
+test('changing release rate can bring a drop forward but cannot postpone it', () => {
+  const g = world({ total: 4 }); // First drop at 15; normal second drop due at 60.
+  const drops = [];
+  while (g.tick < 142) {
+    g.setReleaseRate(g.tick === 60 ? 10 : 1);
+    const before = g.released;
+    g.update();
+    if (g.released > before) drops.push(g.tick);
+  }
+  assert.deepEqual(drops, [60, 65, 142]);
 });
 
 test('Walker releases a blocker without losing permanent abilities or another life', () => {

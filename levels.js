@@ -249,7 +249,7 @@ export const LEVELS = [
   },
   {
     name: 'Special delivery', theme: 'The parcel crossing', difficulty: 'Belt logistics',
-    hint: 'Hold the entrance. Send a pioneer to lay a flat bridge over the broken track, then bash the parcel wall. Release the others once the route is ready: the belts will hurry them along.',
+    hint: 'Send the first gnome across the broken track with a Platformer, then smash through the parcel wall. Start the bridge before the belt carries the crew to the edge.',
     total: 10, need: 8, time: 90, spawn: [110, 275], exit: [887, 300],
     skills: { platformer: 2, basher: 2, blocker: 2, walker: 2 },
     terrain: [[30, 300, 330, 140, 2], [425, 300, 505, 140, 2], [600, 230, 32, 70]],
@@ -269,7 +269,7 @@ export const LEVELS = [
   },
   {
     name: 'Assembly required', theme: 'The midnight shift', difficulty: 'Factory finale',
-    hint: 'Hold the crowd. Send one Runner through the portal to bash the wall, then release the others. The spring clears the gap. Shield everyone before the furnace; collect three crystals to unlock home.',
+    hint: 'Train Runners as they drop. Send the first through the portal to smash the wall. The spring clears the gap; shield each Runner on the far side before the furnace.',
     total: 10, need: 8, time: 120, spawn: [100, 195], exit: [915, 300],
     skills: { runner: 10, basher: 2, shield: 10, blocker: 2, walker: 2 },
     terrain: [[30, 220, 260, 220, 2], [340, 300, 280, 140, 2], [670, 300, 260, 140, 2], [440, 230, 30, 70]],
@@ -290,7 +290,7 @@ export const LEVELS = [
   },
   {
     name: 'Above the blades', theme: 'The treetop bypass', difficulty: 'Raised route',
-    hint: 'No shields today. Hold the crowd. Build stairs before the rail, then a flat bridge above the blade to collect the high crystal. Release the others when the bypass is ready.',
+    hint: 'No shields today. Start stairs before the rail, then switch the leader to Platformer at the top. The crew needs a high road past the blade and through the crystal.',
     total: 8, need: 8, time: 120, spawn: [110, 275], exit: [847, 300],
     skills: { builder: 2, platformer: 2, blocker: 2, walker: 2 },
     terrain: [[30, 300, 900, 140, 2]],
@@ -308,7 +308,7 @@ export const LEVELS = [
   },
   {
     name: 'Clockwork garden', theme: 'The bramble workshop', difficulty: 'Garden finale',
-    hint: 'Hold the entrance while a pioneer lays the flat bridge. Beyond the gap, train Runners and shield them before the first saw. Speed carries them past both blades before protection expires.',
+    hint: 'Give the leader a Platformer before the gap. Train each follower as a Runner after the crossing, then shield them just before the first saw so protection lasts past both blades.',
     total: 10, need: 10, time: 120, spawn: [110, 275], exit: [915, 300],
     skills: { platformer: 2, runner: 10, shield: 10, blocker: 2, walker: 2 },
     terrain: [[30, 300, 370, 140, 2], [465, 300, 465, 140, 2]], conveyors: [[130, 300, 180, 1]],
@@ -336,7 +336,7 @@ export const UNDERBOUGH = [
   },
   {
     name: 'The Hollow Bell', theme: 'The deep works', difficulty: 'Sixteen-skill relay',
-    hint: 'Send a scout up the crown. Turn the crew at LAST HAT. Two stay behind: one fills the kiln seam, one breaks the bell. Hold the entrance between shifts.',
+    hint: 'Let the scout pass LAST HAT, then post a Stopper there. Build west at LIFT while the scout climbs the crown. Turn the lookout home after the last hat passes. Two stay behind: one fills the kiln seam, one breaks the bell.',
     total: 12, need: 10, time: 240, spawn: [258, 138], exit: [102, 393],
     mastery: 10,
     skills: Object.fromEntries(SKILLS.map(skill => [skill.id, 1])),

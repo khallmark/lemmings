@@ -34,12 +34,13 @@ offline. The game's artwork and sound effects are generated locally.
 - **Space:** pause/resume when the game field is focused. **Escape:** pause.
 - **F:** cycle 1×, 3×, and 0.5× speed. **Period:** pause and advance one tick.
 - **H:** contextual help. **L:** campaign browser with chapter and skill search.
-- **R:** restart with confirmation. The release slider controls spawn frequency.
+- **R:** restart with confirmation. The release slider changes the spacing between
+  gnomes. Even at its slowest, the hatch keeps dropping them. Slowing the rate
+  doesn't delay a drop that's already due; Pause freezes the entire field.
 - **Keyboard targeting:** focus the field, use left/right arrows to cycle living
   gnomes, then Enter to assign the selected skill.
 - On narrow screens, swipe the playfield horizontally. Controls stay on screen.
 - Sound starts muted. Enable it with the Sound button.
-- **Hold entrance:** stop new releases while the crowd and clock keep moving.
 - **Target direction:** select only left- or right-facing gnomes in a crowd.
 - **Zoom / Follow:** magnify the field or track a keyboard-selected survivor.
 - **Sound studio:** choose a soundtrack, mute only music, or mix music/effects.
@@ -61,7 +62,7 @@ Gold conveyor belts add one pixel per tick to walking speed in their arrow
 direction. An ordinary walker stalls against a belt; a Runner can overcome it.
 Belts do not carry workers or airborne gnomes, create ground, or bypass walls.
 The four conveyor puzzles (29–32) combine them with bridges, tunnels, springs,
-portals, and the furnace. Hold the entrance to give a pioneer time to prepare.
+portals, and the furnace. Build ahead of the crew before the belts carry them to the gap.
 
 The clockwork garden (33–36) introduces moving saws on dotted rails. Their red
 housings mark the danger area. Time a Shield or construct a raised bypass;
@@ -72,8 +73,9 @@ The fifth original score, Mushroom minuet, follows this chapter automatically.
 relays. In [Six Seconds West](https://khallmark.github.io/lemmings/?campaign=underbough-preview&level=1),
 one scout opens a safe road for five others. [The Hollow Bell](https://khallmark.github.io/lemmings/?campaign=underbough-preview&level=2)
 gives you one of each skill across four floors. Ten rescues earn its relay medal;
-the intended route leaves two volunteers behind. Both support pause, step and
-entrance holds. Preview records and last-played levels are separate from Classic.
+the intended route leaves two volunteers behind. The lookout turns the arriving
+crew toward the stairs while the scout opens the gate above. Preview records and
+last-played levels are separate from Classic.
 
 Each level has a rescue target, time limit, and finite skill inventory. The result
 appears when everyone has exited or died, or time expires. Every level is available
@@ -106,7 +108,7 @@ npm test
 - `audio.js` — original procedural melody, bass, percussion, and event effects.
 - `game.test.js` — legal-input solutions for all Classic and preview puzzles, plus
   fall boundaries, steel, inventory, bombs, nuke, timeout, and reset checks.
-- `expansion.test.js` — expanded skills, environmental mechanics, entrance holds.
+- `expansion.test.js` — expanded skills, environmental mechanics, and release timing.
 
 GitHub Pages automatically publishes the repository root on `main`. The Game
 tests workflow runs on every push to `main` and on pull requests. Test locally
