@@ -12,7 +12,7 @@ the game. No build step, backend, or JavaScript dependencies required.
 The campaign is being rebuilt chapter by chapter from the game bible. Chapter 1,
 *Mosslight Hollow*, is playable: eight levels introducing the Burrower, Smasher,
 steel, Stacker, Stopper, Walker, water, and Drifter. Chapter 2 has begun with
-wind and the Scaler. Each level has at least two documented solutions that use
+wind, the Scaler, and elevators. Each level has at least two documented solutions that use
 different skills.
 
 ## Play the game
@@ -40,6 +40,8 @@ ES modules require HTTP; opening `index.html` as a local file will not work.
   in the help sheet.
 - A Stopper faces the crowd it holds. Give it a Burrower to free it: it digs
   itself out, or steps off if it stands on steel, and follows the crowd.
+- Elevators wait at each stop, then move. Whoever stands on one when it leaves
+  rides along, standing still; walking into an empty shaft is a long fall.
 - Inventories are just enough. Early chapters leave room to experiment; later
   chapters will leave none.
 - Every level can be finished without losing anyone. Its documented solutions

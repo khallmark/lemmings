@@ -63,4 +63,10 @@ export const ROUTES = {
     { name: 'Lookout, tunnel off the perch, float the lookout down, stairs behind a second lookout, smash the hump', saved: 10,
       inputs: [[100, 'assign', 0, 'blocker'], [307, 'assign', 1, 'digger'], [447, 'assign', 1, 'walker'], [449, 'assign', 2, 'basher'], [1528, 'assign', 0, 'walker'], [1528, 'assign', 0, 'floater'], [2132, 'assign', 2, 'builder'], [2133, 'assign', 1, 'blocker'], [2430, 'assign', 2, 'builder'], [2718, 'assign', 1, 'walker'], [2911, 'assign', 2, 'basher']] },
   ],
+  'going-up': [
+    { name: 'Ride up, tunnel under the steel wall, smash the hump', saved: 10,
+      inputs: [[1420, 'assign', 8, 'digger'], [1490, 'assign', 8, 'walker'], [1490, 'assign', 8, 'basher'], [1695, 'assign', 1, 'basher']] },
+    { name: 'Hold the valley while one gnome rides up and stairs over the wall', saved: 10,
+      inputs: [[385, 'assign', 1, 'blocker'], [1342, 'assign', 0, 'builder'], [1630, 'assign', 0, 'builder'], [1918, 'assign', 1, 'walker']] },
+  ],
 };

@@ -56,7 +56,10 @@ test('inventories are just enough and every unlocked skill has a job', () => {
     const runs = ROUTES[level.id].map(route => play(level, route.inputs));
     for (const id of unlocked) {
       const most = Math.max(...runs.map(g => level.skills[id] - g.skills[id]));
-      assert.ok(most > 0, `${level.name}: no documented route uses ${id}`);
+      // Only one-per-gnome abilities may rest, and only where the level says so.
+      const rests = (level.rests || []).includes(id);
+      assert.ok(!rests || ['floater', 'climber', 'swimmer', 'runner', 'shield'].includes(id), `${level.name}: ${id} cannot rest`);
+      assert.ok(rests ? most === 0 : most > 0, `${level.name}: ${rests ? 'a resting skill is used' : `no documented route uses ${id}`}`);
       assert.equal(level.skills[id], most + chapter.skillMargin, `${level.name}: ${id} inventory`);
     }
     const best = Math.max(...runs.map(g => g.saved));
@@ -105,7 +108,7 @@ test('routes move the crowd through height as well as across', () => {
 });
 
 test('a replay reproduces the run exactly and scores rank rescues first', () => {
-  const level = LEVELS.at(-1);
+  const level = LEVELS.find(l => l.id === 'dandelion-descent');
   const [floaters, cascade] = ROUTES[level.id];
   const first = play(level, cascade.inputs);
   const again = play(level, first.inputs);

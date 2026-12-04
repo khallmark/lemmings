@@ -52,6 +52,10 @@ export class Game {
 
   at(x, y) {
     x = Math.floor(x); y = Math.floor(y);
+    for (const e of this.level.elevators || []) {
+      const top = this.elevatorY(e);
+      if (x >= e.x && x < e.x + e.width && y >= top && y < top + 4) return 2;
+    }
     if ((this.level.gates || []).some((g, i) => !this.openGates.has(i) &&
       x >= g.rect[0] && x < g.rect[0] + g.rect[2] && y >= g.rect[1] && y < g.rect[1] + g.rect[3])) return 2;
     return x < 0 || x >= this.width || y < 0 || y >= this.height ? 0 : this.terrain[y * this.width + x];
@@ -166,7 +170,16 @@ export class Game {
       this.events.push({ type: 'spawn', x: this.level.spawn[0], y: this.level.spawn[1] });
       this.#spawnIn = this.#releaseInterval;
     }
-    for (const w of this.lemmings) if (w.alive) this.move(w);
+    // Anyone standing on an elevator moves with it, including Stoppers and gnomes at work.
+    for (const e of this.level.elevators || []) {
+      const was = this.elevatorY(e, this.tick - 1), now = this.elevatorY(e);
+      if (was !== now) for (const w of this.lemmings) {
+        if (w.alive && w.y === was && w.x >= e.x && w.x < e.x + e.width && !['fall', 'jump', 'climb'].includes(w.state)) {
+          w.y = now; w.riding = true;
+        }
+      }
+    }
+    for (const w of this.lemmings) if (w.alive) { this.move(w); w.riding = false; }
     // Stoppers alone cannot get home without a Walker, so they do not hold the level open.
     const alive = this.lemmings.some(w => w.alive && (w.state !== 'blocker' || w.bomb || this.skills.walker > 0));
     if ((!alive && (this.released === this.level.total || this.nuking)) || this.tick >= this.level.time * TICK_RATE) {
@@ -184,6 +197,16 @@ export class Game {
     const phase = this.tick % patrol.period / patrol.period;
     const travel = phase < .5 ? phase * 2 : (1 - phase) * 2;
     return patrol.from.map((start, i) => start + (patrol.to[i] - start) * travel);
+  }
+
+  // An elevator waits at the bottom, rises 1 px per tick, waits at the top, and comes back down.
+  elevatorY(elevator, tick = this.tick) {
+    const { top, bottom, dwell = 60, phase = 0 } = elevator, travel = bottom - top;
+    let t = (tick + phase) % (2 * (dwell + travel));
+    if (t < dwell) return bottom;
+    if ((t -= dwell) < travel) return bottom - t;
+    if ((t -= travel) < dwell) return top;
+    return top + t - dwell;
   }
 
   get exitOpen() { return this.crystals.size >= (this.level.requiredCrystals || 0); }
@@ -285,7 +308,8 @@ export class Game {
     }
     w.fall = 0; w.vy = 0;
     if (w.state === 'fall') w.state = 'walk';
-    if (w.state === 'blocker') return;
+    // Riders stand still while their elevator moves, and carry on at the next stop.
+    if (w.state === 'blocker' || w.riding) return;
 
     if (w.state === 'builder' || w.state === 'platformer') {
       if (++w.actionTick % PACE[w.state]) return;

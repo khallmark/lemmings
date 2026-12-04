@@ -225,3 +225,20 @@ test('Crystal locks prevent rescue until the required gems are collected', () =>
     assert.equal(g.exitOpen, y === 290);
   }
 });
+
+test('an elevator carries whoever is aboard when it leaves, standing still until the next stop', () => {
+  // Floor at 300 west of the shaft and a ledge at 200 east of it.
+  const elevator = { x: 200, width: 40, top: 200, bottom: 300, dwell: 60, phase: 230 };
+  const g = world({ exit: [400, 200], elevators: [elevator], terrain: [[0, 300, 240, 140], [240, 200, 720, 240]] });
+  const xs = new Set();
+  for (let i = 0; i < 600 && g.status === 'running'; i++) {
+    g.update();
+    const y = g.elevatorY(elevator), w = g.lemmings[0];
+    if (y < 300 && y > 200 && w.alive && w.x >= 200 && w.x < 240) { xs.add(w.x); assert.equal(w.y, y, 'the rider moves with the platform'); }
+  }
+  assert.equal(xs.size, 1, 'the rider stands still on the way up');
+  assert.equal(g.saved, 1);
+  // It waits 60 ticks at each stop and moves 1 px per tick between them.
+  const at = t => g.elevatorY(elevator, t + 90);
+  assert.deepEqual([0, 59, 60, 61, 159, 160, 219, 220, 319].map(at), [300, 300, 300, 299, 201, 200, 200, 200, 299]);
+});

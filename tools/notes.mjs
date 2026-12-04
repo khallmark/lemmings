@@ -8,5 +8,6 @@ export const notes = {
   moonpool: ['Stair onto the rock behind a lookout, then free it', 'A cancelled shaft, then a tunnel under the lake'],
   'dandelion-descent': ['Eight parachutes, then stair onto the step', 'Lookout, a shaft down the column in two stages, smash out, stair up, float the lookout down'],
   'catch-the-breeze': ['Seven ride the wind', 'Two shafts, a tunnel, and a lookout on the ledge while a stair crosses'],
+  'going-up': ['Ride up, tunnel under the steel wall, smash the hump', 'Hold the valley while one gnome rides up and stairs over the wall'],
   'ironroot-ridge': ['Lookout, tunnel off the perch, seven Scalers', 'Lookout, tunnel off the perch, float the lookout down, stairs behind a second lookout, smash the hump'],
 };

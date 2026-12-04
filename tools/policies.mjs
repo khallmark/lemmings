@@ -108,4 +108,14 @@ export const policies = {
         once(g, 'walker', 2, w => w.state === 'blocker' && w.y === 220);
       once(g, 'basher', 2, w => w.state === 'walk' && w.dir === 1 && w.x === 692 && w.y === 220); },
   ],
+  'going-up': [
+    g => { once(g, 'digger', 2, w => w.state === 'walk' && w.dir === 1 && w.x === 650 && w.y === 160);
+      once(g, 'walker', 2, w => w.state === 'digger' && w.y >= 190);
+      if (g.skills.walker === 1) once(g, 'basher', 3, w => w.state === 'walk' && w.dir === 1 && w.y === 190 && w.x < 700);
+      once(g, 'basher', 2, w => w.state === 'walk' && w.dir === 1 && w.x === 732 && w.y === 190); },
+    g => { if (g.lemmings.some(w => w.y >= 470)) once(g, 'blocker', 2, w => w.state === 'walk' && w.dir === 1 && w.x === 412 && w.y === 400);
+      once(g, 'builder', 3, w => w.state === 'walk' && w.dir === 1 && w.x === 564 && w.y === 160);
+      once(g, 'builder', 2, w => w.state === 'walk' && w.dir === 1 && w.x >= 660 && w.x <= 664 && w.y === 128);
+      if (g.skills.builder === 1 && !g.lemmings.some(w => w.alive && w.state === 'builder')) once(g, 'walker', 2, w => w.state === 'blocker'); },
+  ],
 };

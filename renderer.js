@@ -162,6 +162,17 @@ export class Renderer {
       }
       c.font = '9px monospace'; c.fillText(`BELT ${direction > 0 ? '→' : '←'}`, x + width / 2, y + 33);
     }
+    for (const e of game.level.elevators || []) {
+      const y = game.elevatorY(e);
+      c.save(); c.strokeStyle = '#8e86a8'; c.setLineDash([2, 4]);
+      for (const rail of [e.x + 3, e.x + e.width - 3]) { c.beginPath(); c.moveTo(rail, e.top - 24); c.lineTo(rail, e.bottom + 4); c.stroke(); }
+      c.restore();
+      c.fillStyle = '#c9bfe0'; c.fillRect(e.x, y, e.width, 4);
+      c.fillStyle = '#5e5577'; c.fillRect(e.x, y + 4, e.width, 3);
+      c.fillStyle = '#e8c46a'; c.fillRect(e.x + e.width / 2 - 1, e.top - 24, 2, y - e.top + 24);
+      c.font = '9px monospace'; c.textAlign = 'center'; c.fillStyle = '#c9bfe0';
+      c.fillText('ELEVATOR', e.x + e.width / 2, e.top - 28);
+    }
     for (const patrol of game.level.patrols || []) {
       const [x, y] = game.patrolPosition(patrol), [width, height] = patrol.size;
       c.save(); c.strokeStyle = '#d88e80'; c.lineWidth = 1; c.setLineDash([3, 5]);

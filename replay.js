@@ -32,7 +32,7 @@ export function score(game) {
   return game.saved * 1000 + unused * 100 + secondsLeft * 10 + spareCrystals * 250;
 }
 
-const TEXT_FIELDS = new Set(['name', 'theme', 'hint', 'difficulty', 'chapter', 'introduces']);
+const TEXT_FIELDS = new Set(['name', 'theme', 'hint', 'difficulty', 'chapter', 'introduces', 'rests']);
 
 // Changes to wording never invalidate replays; changes to the playfield do.
 export function layoutHash(level) {

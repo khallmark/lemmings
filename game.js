@@ -269,6 +269,7 @@ function help() {
     patrols: 'Moving saws follow dotted rails. Their red housings mark the danger area.',
     hazards: 'Hazards are fatal without a Shield. Cycling traps are safe only while marked SAFE.',
     crystals: 'Collect crystals by walking close to them. The counter shows how many unlock HOME.',
+    elevators: 'Elevators wait at each stop, then move. Whoever stands on one when it leaves rides along, standing still. Walking into an empty shaft is a long fall.',
   };
   openModal('Small hats. Clever plans.', `<p class="dialog-copy">Gnomes walk on their own and turn at walls. Select a skill, then click a gnome. Falls over 100 pixels are fatal without a Drifter. Silver terrain is steel: nothing digs through it.</p>
     <p class="dialog-copy">Every job is slower than walking, so the crowd catches up with whoever is working. Anyone who reaches an unfinished stair walks off its end. Hold them back with a Stopper, or start the job where an early arrival is safe.</p>
