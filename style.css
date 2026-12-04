@@ -17,7 +17,7 @@ a:hover { color: var(--purple); }
 .app:fullscreen .game-shell { height: calc(100dvh - 62px); }
 .masthead { display: flex; justify-content: space-between; align-items: center; height: 58px; gap: 20px; }
 .brand { font: 700 24px Georgia, serif; display: flex; align-items: center; gap: 10px; letter-spacing: -1px; flex: none; }
-.brand-sprite, .mini-gnomes span { display: block; flex-shrink: 0; width: 24px; height: 34px; background: linear-gradient(to bottom, #ed806b 0 44%, #f6d5af 44% 57%, #f5edd8 57% 76%, #49a99d 76% 91%, #805645 91%); clip-path: polygon(62% 0, 100% 44%, 87% 44%, 87% 76%, 95% 76%, 95% 100%, 55% 100%, 55% 91%, 40% 91%, 40% 100%, 5% 100%, 5% 76%, 13% 76%, 13% 44%, 0 44%); image-rendering: pixelated; }
+.brand-sprite, .mini-gnomes span { display: block; flex-shrink: 0; width: 24px; height: 34px; background: url('art/gnome.png') center / contain no-repeat; image-rendering: pixelated; }
 .brand-sprite { transform: rotate(-6deg); }
 .edition { font: 400 12px 'DM Sans', sans-serif; letter-spacing: 0; color: var(--muted); border-left: 1px solid #c9c3d4; padding-left: 15px; margin-left: 4px; }
 nav { display: flex; gap: 9px; }

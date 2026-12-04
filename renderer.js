@@ -19,38 +19,38 @@ export class Renderer {
     this.ctx.imageSmoothingEnabled = false;
     this.background = document.createElement('canvas');
     this.ground = document.createElement('canvas');
+    this.art = {};
+    for (const file of ['hollow.webp', 'cliffs.webp', 'gnome.png', 'home.png', 'lift.png', 'earth.webp']) {
+      const image = new Image();
+      image.onload = () => {
+        this.art[file] = image;
+        if (file === 'earth.webp') {
+          const tile = document.createElement('canvas');
+          tile.width = image.width; tile.height = image.height;
+          const ctx = tile.getContext('2d');
+          ctx.drawImage(image, 0, 0);
+          this.soil = ctx.getImageData(0, 0, tile.width, tile.height);
+          this.revision = -1;
+        }
+      };
+      image.src = new URL(`./art/${file}`, import.meta.url);
+    }
     this.particles = [];
     this.reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   }
 
   reset(game, index) {
     const { width: WIDTH, height: HEIGHT } = game;
-    for (const canvas of [this.canvas, this.background, this.ground]) { canvas.width = WIDTH; canvas.height = HEIGHT; }
+    // Draw sprites in half-world-pixel detail; keep the editable terrain at collision resolution.
+    this.canvas.width = WIDTH * 2; this.canvas.height = HEIGHT * 2;
+    this.ctx.setTransform(2, 0, 0, 2, 0, 0);
+    for (const canvas of [this.background, this.ground]) { canvas.width = WIDTH; canvas.height = HEIGHT; }
     this.ctx.imageSmoothingEnabled = false;
     this.revision = -1;
     this.particles = [];
     this.lastTick = game.tick;
     this.colors = palettes[index % palettes.length];
     const ctx = this.background.getContext('2d');
-    const [sky, back, middle] = this.colors;
-    ctx.fillStyle = sky; ctx.fillRect(0, 0, WIDTH, HEIGHT);
-    // Layered, deliberately low-resolution cave silhouettes.
-    for (let layer = 0; layer < 2; layer++) {
-      ctx.fillStyle = layer ? middle : back;
-      ctx.globalAlpha = layer ? 0.28 : 0.7;
-      for (let x = 0; x < WIDTH; x += 16) {
-        const h = 35 + noise(Math.floor(x / 64), layer + index) % 120;
-        ctx.fillRect(x, HEIGHT - h - layer * 35, 16, h + layer * 35);
-        const ceiling = 10 + noise(Math.floor(x / 48), layer + 8) % 60;
-        ctx.fillRect(x, 0, 16, ceiling);
-      }
-    }
-    ctx.globalAlpha = 1;
-    for (let i = 0; i < 85 * WIDTH * HEIGHT / 422400; i++) {
-      const x = (i * 137 + 23) % WIDTH, y = 65 + (i * 79) % (HEIGHT - 200);
-      ctx.fillStyle = i % 4 ? '#8883a12d' : '#cbd5a963';
-      ctx.fillRect(x, y, i % 4 ? 1 : 2, 2);
-    }
     for (const [x, y, width, , material = 1] of game.level.terrain) {
       if (width < 100 || material === 0) continue;
       for (let i = 24; i < width - 10; i += 73) {
@@ -97,6 +97,11 @@ export class Renderer {
       else if (!game.at(x, y - 8)) color = rgb[n < 70 ? 1 : 2];
       else color = rgb[n < 12 ? 5 : n < 32 ? 3 : n < 44 ? 4 : 0];
       const i = ((y - y0) * (x1 - x0) + x - x0) * 4;
+      if (this.soil && material === 1 && color !== rgb[1] && color !== rgb[2]) {
+        const texel = ((y % this.soil.height) * this.soil.width + x % this.soil.width) * 4;
+        image.data.set(this.soil.data.subarray(texel, texel + 4), i);
+        continue;
+      }
       image.data[i] = color[0]; image.data[i + 1] = color[1]; image.data[i + 2] = color[2]; image.data[i + 3] = 255;
     }
     ctx.putImageData(image, x0, y0);
@@ -117,15 +122,26 @@ export class Renderer {
     const elapsed = animate ? Math.max(0, game.tick - this.lastTick) : 0;
     this.lastTick = game.tick;
     const c = this.ctx;
+    const landscape = this.art[game.level.chapter === 2 ? 'cliffs.webp' : 'hollow.webp'];
+    c.fillStyle = this.colors[0]; c.fillRect(0, 0, game.width, game.height);
+    if (landscape) {
+      c.globalAlpha = .75;
+      c.drawImage(landscape, 0, 0, game.width, game.height);
+      c.globalAlpha = 1;
+    }
     c.drawImage(this.background, 0, 0);
     c.drawImage(this.ground, 0, 0);
     const time = this.reducedMotion.matches ? 0 : game.tick;
     if (this.reducedMotion.matches) this.particles = [];
     for (const [x, y, width, height, direction] of game.level.wind || []) {
       c.fillStyle = '#a9d5ea18'; c.fillRect(x, y, width, height);
-      c.fillStyle = '#99c7df'; c.font = '16px monospace'; c.textAlign = 'left';
+      c.fillStyle = '#dbf7ff'; c.strokeStyle = '#354661'; c.lineWidth = 2;
+      c.font = '16px monospace'; c.textAlign = 'left';
       for (let py = y + 20; py < y + height; py += 38) {
-        for (let px = x + 12; px < x + width - 20; px += 55) c.fillText(direction > 0 ? '→' : '←', px, py);
+        for (let px = x + 12; px < x + width - 20; px += 55) {
+          const arrow = direction > 0 ? '→' : '←';
+          c.strokeText(arrow, px, py); c.fillText(arrow, px, py);
+        }
       }
     }
     for (const [x, y, width, height] of game.level.water || []) {
@@ -210,6 +226,12 @@ export class Renderer {
 
   entrance([x, y], open) {
     const c = this.ctx;
+    if (this.art['lift.png']) {
+      c.drawImage(this.art['lift.png'], x - 28, y - 74, 56, 76);
+      if (!open) { c.fillStyle = '#4c3429'; c.fillRect(x - 18, y - 12, 36, 3); }
+      this.label('IN', x, Math.max(10, y - 77));
+      return;
+    }
     c.fillStyle = '#383145'; c.fillRect(x - 24, y - 50, 48, 36);
     c.fillStyle = '#ad92b7'; c.fillRect(x - 28, y - 53, 56, 5); c.fillRect(x - 28, y - 18, 56, 5);
     c.fillStyle = '#796483'; c.fillRect(x - 24, y - 48, 6, 30); c.fillRect(x + 18, y - 48, 6, 30);
@@ -222,6 +244,11 @@ export class Renderer {
 
   exit([x, y], time, open) {
     const c = this.ctx;
+    if (open && this.art['home.png']) {
+      c.drawImage(this.art['home.png'], x - 44, y - 67, 88, 69);
+      this.label('HOME', x, y - 70);
+      return;
+    }
     c.fillStyle = '#9c86ab'; c.fillRect(x - 25, y - 42, 50, 42);
     c.fillStyle = '#bca2ca'; c.fillRect(x - 29, y - 45, 58, 6); c.fillRect(x - 23, y - 51, 46, 6); c.fillRect(x - 17, y - 56, 34, 5);
     c.fillStyle = '#272333'; c.fillRect(x - 15, y - 33, 30, 33); c.fillRect(x - 10, y - 38, 20, 6);
@@ -234,6 +261,14 @@ export class Renderer {
       c.fillStyle = '#ffe0a3'; c.fillRect(x + dx, y - 34 - (Math.floor(time / 6) % 2) * 2, 3, 8);
     }
     c.textAlign = 'center'; c.font = '9px monospace'; c.fillStyle = '#c4e99e'; c.fillText(open ? 'HOME' : 'NEED CRYSTALS', x, y - 66);
+  }
+
+  label(text, x, y) {
+    const c = this.ctx;
+    c.font = 'bold 9px monospace'; c.textAlign = 'center';
+    const width = c.measureText(text).width + 8;
+    c.fillStyle = '#15212cef'; c.fillRect(x - width / 2, y - 9, width, 12);
+    c.fillStyle = '#ffebbc'; c.fillText(text, x, y);
   }
 
   lemming(w, time, selected) {
@@ -258,6 +293,23 @@ export class Renderer {
       c.fillStyle = '#dbb4da'; c.fillRect(-15, -37, 30, 5); c.fillRect(-11, -42, 22, 5); c.fillRect(-5, -45, 10, 3);
       c.strokeStyle = '#e9d5e8'; c.beginPath(); c.moveTo(-14, -32); c.lineTo(0, -13); c.lineTo(14, -32); c.stroke();
     }
+    const sprite = this.art['gnome.png'];
+    if (sprite) {
+      const stride = w.state === 'walk' || w.state === 'climb' ? Math.sin((time + w.id * 3) / (w.runner ? 1.6 : 2.5)) : 0;
+      const bob = Math.abs(stride) + (working ? frame : 0);
+      // The top 80 rows are the body; move each boot separately around its ankle.
+      for (const side of [0, 1]) {
+        const offset = side ? stride : -stride;
+        c.drawImage(sprite, side * 23, 80, side ? 24 : 23, 16,
+          -10 + side * 10 + offset * 1.8, -7 - Math.max(0, offset), 10.5, 7);
+      }
+      c.drawImage(sprite, 0, 0, 47, 81, -10, -40 - bob, 20.5, 34.5);
+      if (w.climber) { c.fillStyle = '#ffe79e'; c.fillRect(-5, -28 - bob, 6, 2); }
+      if (w.swimmer) { c.fillStyle = '#8fe6fa'; c.fillRect(4, -26 - bob, 4, 2); }
+      if (w.state === 'blocker') {
+        c.fillStyle = '#ebbc85'; c.fillRect(-13, -12, 6, 3); c.fillRect(7, -12, 6, 3);
+      }
+    } else {
     c.fillStyle = w.climber ? '#efd27c' : '#e47463';
     c.fillRect(-7, -20, 15, 4); c.fillRect(-5, -25, 11, 5);
     c.fillRect(-3, -29, 7, 4); c.fillRect(-1, -33, 3, 4);
@@ -277,6 +329,7 @@ export class Renderer {
     else c.fillRect(frame ? -5 : 3, -7, 3, 4);
     c.fillStyle = '#436c63'; c.fillRect(-4, -3, 3, 3); c.fillRect(1, -3, 3, 3);
     c.fillStyle = '#be8e6f'; c.fillRect(frame ? -6 : -4, -1, 5, 2); c.fillRect(frame ? 2 : 1, -1, 5, 2);
+    }
     if (working) {
       c.fillStyle = '#d7bc83'; c.fillRect(7, -10, 2, 11);
       c.fillStyle = '#cec8d9'; c.fillRect(4, -11, 9, 3);

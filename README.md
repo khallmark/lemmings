@@ -3,8 +3,8 @@
 Small hats. Clever plans. An original browser-based rescue puzzle game inspired
 by Lemmings, starring bearded woodland workers. Every expedition teaches **one**
 new skill, element, or trick, and every later level asks you to combine it with
-everything you already know. No build step, backend, images, or JavaScript
-dependencies required.
+everything you already know. The illustrated landscapes and sprites ship with
+the game. No build step, backend, or JavaScript dependencies required.
 
 **[Play on GitHub Pages](https://khallmark.github.io/lemmings/)** ·
 **[Watch the demo tour](https://khallmark.github.io/lemmings/?demo=1)**
