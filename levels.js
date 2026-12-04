@@ -29,6 +29,14 @@ export const INTRODUCTIONS = {
   'skill:walker': { title: 'Walker', icon: '↦', copy: 'Stops any job right now. End a shaft at the right depth, or set a Stopper free.' },
   'element:water': { title: 'Water', icon: '≋', copy: 'Deep water. Nobody here can swim, so get over it.' },
   'skill:floater': { title: 'Drifter', icon: '☂', copy: 'A parachute for any fall. It costs one per gnome, while a good path helps the whole crowd.' },
+  'element:wind': { title: 'Wind', icon: '≫', copy: 'The breeze catches parachutes, not walkers. Step off where it can carry you.' },
+  'skill:climber': { title: 'Scaler', icon: '↟', copy: 'Climbs walls, even steel. Check what is on the other side.' },
+  'combo:climber+floater': { title: 'Scaler + Drifter', icon: '↟☂', copy: 'An athlete climbs anything and survives every drop behind it. Two skills per gnome, so spend them wisely.' },
+  'element:crystals': { title: 'Crystals', icon: '◆', copy: 'Home is locked. Find the crystals first. They are rarely on the way.' },
+  'skill:turner': { title: 'Turner', icon: '↶', copy: 'About face! Send one gnome the other way while the crowd keeps going.' },
+  'skill:miner': { title: 'Tunneler', icon: '⤵', copy: 'Digs a ramp down and forward. It is the gentle way down a mountain.' },
+  'element:gates': { title: 'Switches & gates', icon: '⊓', copy: 'Step on the switch and the matching gate opens for good. One gnome can open the way for everyone.' },
+  'combo:builder+turner': { title: 'Zig-zag stairs', icon: '⌁↶', copy: 'A stair that hits a wall turns back. Build again the other way and a narrow shaft becomes a staircase.' },
 };
 
 // Chapters set how forgiving their levels are. Each skill's inventory is the
@@ -36,6 +44,7 @@ export const INTRODUCTIONS = {
 // rescueShare of the best documented rescue, rounded.
 export const CHAPTERS = [
   { number: 1, name: 'Mosslight Hollow', skillMargin: 2, rescueShare: 0.6 },
+  { number: 2, name: 'Cloudseed Cliffs', skillMargin: 1, rescueShare: 0.7 },
 ];
 
 // Rectangles are [x, y, width, height, material]. Material 2 is indestructible steel;
@@ -117,5 +126,23 @@ export const LEVELS = [
       [200, 300, 900, 40], [200, 260, 14, 40],
       [30, 390, 1360, 170], [30, 330, 14, 60], [1160, 390, 80, 60, 0], [1270, 356, 20, 34], [1386, 330, 14, 60]],
     water: [[1160, 400, 80, 50]],
+  },  {
+    id: 'catch-the-breeze', chapter: 2, introduces: { type: 'element', id: 'wind' },
+    name: 'Catch the Breeze', theme: 'Cloudseed cliffs', difficulty: 'New element',
+    hint: 'The westward wind carries open parachutes across the abyss. Or hold the edge, dig down through the cliff, and build across lower down.',
+    total: 10, need: 7, time: 180, spawn: [820, 100], direction: -1, exit: [220, 330],
+    skills: { digger: 3, basher: 2, builder: 2, blocker: 2, walker: 3, floater: 11 },
+    terrain: [[700, 130, 230, 310], [916, 70, 14, 60], [720, 200, 180, 20, 0],
+      [680, 302, 20, 10], [150, 330, 420, 110], [150, 270, 14, 60], [520, 276, 80, 54]],
+    wind: [[250, 100, 450, 300, -1]],
+  },
+  {
+    id: 'ironroot-ridge', chapter: 2, introduces: { type: 'skill', id: 'climber' },
+    name: 'Ironroot Ridge', theme: 'The steel ridge', difficulty: 'New skill',
+    hint: 'The steel wall cannot be dug. Scalers go straight up it. Or stair onto the shelf and then over the top, after digging a gentler way down from the perch.',
+    total: 10, need: 6, time: 210, spawn: [120, 60], exit: [880, 220],
+    skills: { digger: 2, basher: 3, builder: 3, blocker: 2, walker: 2, floater: 9, climber: 9 },
+    terrain: [[60, 90, 200, 90], [60, 30, 14, 60, 2], [30, 220, 900, 220], [30, 160, 14, 60, 2],
+      [410, 190, 95, 10], [520, 160, 20, 60, 2], [700, 190, 30, 30], [916, 160, 14, 60, 2]],
   },
 ];

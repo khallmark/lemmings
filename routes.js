@@ -51,4 +51,16 @@ export const ROUTES = {
     { name: 'Lookout, two shafts down the cascade, the lookout floats home', saved: 10,
       inputs: [[232, 'assign', 0, 'blocker'], [581, 'assign', 1, 'digger'], [910, 'assign', 1, 'digger'], [1239, 'assign', 0, 'walker'], [1239, 'assign', 0, 'floater'], [1859, 'assign', 2, 'builder'], [1977, 'assign', 2, 'basher']] },
   ],
+  'catch-the-breeze': [
+    { name: 'Everyone rides the wind', saved: 10,
+      inputs: [[15, 'assign', 0, 'floater'], [60, 'assign', 1, 'floater'], [105, 'assign', 2, 'floater'], [150, 'assign', 3, 'floater'], [195, 'assign', 4, 'floater'], [240, 'assign', 5, 'floater'], [285, 'assign', 6, 'floater'], [330, 'assign', 7, 'floater'], [375, 'assign', 8, 'floater'], [420, 'assign', 9, 'floater']] },
+    { name: 'Two shafts, a tunnel, and a lookout on the ledge while a stair crosses', saved: 10,
+      inputs: [[48, 'assign', 0, 'digger'], [215, 'assign', 0, 'digger'], [323, 'assign', 0, 'walker'], [323, 'assign', 0, 'basher'], [400, 'assign', 2, 'builder'], [400, 'assign', 0, 'blocker'], [496, 'assign', 0, 'walker']] },
+  ],
+  'ironroot-ridge': [
+    { name: 'Eight athletes over the wall', saved: 8,
+      inputs: [[15, 'assign', 0, 'floater'], [15, 'assign', 0, 'climber'], [60, 'assign', 1, 'floater'], [60, 'assign', 1, 'climber'], [105, 'assign', 2, 'floater'], [105, 'assign', 2, 'climber'], [150, 'assign', 3, 'floater'], [150, 'assign', 3, 'climber'], [195, 'assign', 4, 'floater'], [195, 'assign', 4, 'climber'], [240, 'assign', 5, 'floater'], [240, 'assign', 5, 'climber'], [285, 'assign', 6, 'floater'], [285, 'assign', 6, 'climber'], [330, 'assign', 7, 'floater'], [330, 'assign', 7, 'climber']] },
+    { name: 'Lookout, a cancelled shaft, two stairs, smash the hump', saved: 8,
+      inputs: [[162, 'assign', 0, 'blocker'], [291, 'assign', 1, 'digger'], [371, 'assign', 1, 'walker'], [373, 'assign', 6, 'basher'], [658, 'assign', 6, 'builder'], [764, 'assign', 6, 'builder'], [1053, 'assign', 6, 'basher'], [1585, 'nuke']] },
+  ],
 };

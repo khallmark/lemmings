@@ -7,4 +7,6 @@ export const notes = {
   'stop-digging': ['A shaft cancelled at the cave floor', 'Lookout, stair, smash the knoll'],
   moonpool: ['Lookout at the pool, stairs over the spine, dig into the cave', 'A cancelled shaft, then a tunnel under the lake'],
   'dandelion-descent': ['Eight Drifters, a stair over the pond, smash the hump', 'Lookout, two shafts down the cascade, the lookout floats home'],
+  'catch-the-breeze': ['Everyone rides the wind', 'Two shafts, a tunnel, and a lookout on the ledge while a stair crosses'],
+  'ironroot-ridge': ['Eight athletes over the wall', 'Lookout, a cancelled shaft, two stairs, smash the hump'],
 };

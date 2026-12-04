@@ -77,4 +77,26 @@ export const policies = {
         g.assign(lookout.id, 'walker'); g.assign(lookout.id, 'floater');
       } },
   ],
+  'catch-the-breeze': [
+    g => { for (const w of g.lemmings) if (w.alive && !w.floater) g.assign(w.id, 'floater'); },
+    g => { once(g, 'digger', 3, w => w.state === 'walk' && w.x === 800 && w.y === 130);
+      once(g, 'digger', 2, w => w.state === 'walk' && w.dir === -1 && w.x === 740 && w.y === 220);
+      once(g, 'walker', 3, w => w.state === 'digger' && w.y >= 300);
+      if (g.skills.walker === 2) once(g, 'basher', 2, w => w.state === 'walk' && w.dir === -1 && w.y >= 299 && w.x < 750);
+      const digging = g.lemmings.some(w => w.alive && w.state === 'basher');
+      if (!digging) once(g, 'builder', 2, w => w.state === 'walk' && w.dir === -1 && w.x <= 694 && w.x >= 684 && w.y >= 298);
+      if (g.skills.builder === 1) once(g, 'blocker', 2, w => w.state === 'walk' && w.dir === -1 && w.x <= 699 && w.x >= 694 && w.y >= 298);
+      if (g.lemmings.some(w => w.alive && w.x < 600)) once(g, 'walker', 2, w => w.state === 'blocker'); },
+  ],
+  'ironroot-ridge': [
+    g => { for (const w of g.lemmings) if (w.alive && w.id < 8) { if (!w.floater) g.assign(w.id, 'floater'); if (!w.climber) g.assign(w.id, 'climber'); } },
+    g => { once(g, 'blocker', 2, w => w.state === 'walk' && w.x === 254 && w.y === 90);
+      once(g, 'digger', 2, w => w.state === 'walk' && w.dir === -1 && w.x === 150 && w.y === 90);
+      once(g, 'walker', 2, w => w.state === 'digger' && w.y >= 150);
+      if (g.skills.walker === 1) once(g, 'basher', 3, w => w.state === 'walk' && w.dir === 1 && w.y >= 148 && w.y <= 156 && w.x < 170);
+      once(g, 'builder', 3, w => w.state === 'walk' && w.dir === 1 && w.x === 316 && w.y === 220);
+      once(g, 'builder', 2, w => w.state === 'walk' && w.dir === 1 && w.x === 422 && w.y === 190);
+      once(g, 'basher', 2, w => w.state === 'walk' && w.dir === 1 && w.x === 692 && w.y === 220);
+      if (g.saved === 8 && !g.nuking) g.nuke(); },
+  ],
 };
