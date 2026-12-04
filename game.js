@@ -1,55 +1,40 @@
-import { Game, WIDTH, HEIGHT, TICK_RATE } from './engine.js';
-import { LEVELS as CLASSIC, UNDERBOUGH, SKILLS } from './levels.js';
+import { Game, TICK_RATE } from './engine.js';
+import { LEVELS, SKILLS, INTRODUCTIONS, CHAPTERS } from './levels.js';
+import { ROUTES } from './routes.js';
 import { Renderer } from './renderer.js';
 import { Soundscape, TRACKS } from './audio.js';
-import { driveDemo } from './demo.js';
+import { Playback, Records, playable, skillsUsed } from './replay.js';
 
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
 const skillName = id => SKILLS.find(skill => skill.id === id)?.name || id;
-const canvas = $('world');
+const clock = seconds => `${Math.floor(seconds / 60)}:${pad(seconds % 60)}`;
+const PERMANENT = ['climber', 'floater', 'runner', 'swimmer', 'shield'];
+const KINDS = { skill: 'New skill', element: 'New element', combo: 'New combo' };
+const canvas = $('world'), viewport = $('viewport'), stage = viewport.parentElement;
+const minimap = $('minimap'), mapBar = minimap.parentElement;
 const renderer = new Renderer(canvas);
 const modal = $('modal');
 const params = new URL(location.href).searchParams;
 const demo = params.get('demo') === '1';
-const preview = params.get('campaign') === 'underbough-preview';
-const LEVELS = demo ? [...CLASSIC, ...UNDERBOUGH] : preview ? UNDERBOUGH : CLASSIC;
-const saveKey = preview ? 'gnomes-underbough-preview' : 'lemmings';
-const medal = (level, saved) => saved === level.total ? 'Perfect rescue!' : saved >= level.mastery ? 'Relay mastered!' : '';
-let game, levelIndex = 0, selected = 'basher', paused = false, speed = demo ? 3 : 1;
-let intermission = 0;
+let storage = null;
+try { storage = localStorage; } catch { /* Private browsing may disable storage. Playing still works. */ }
+const records = new Records(storage, 'gnomes-v2-records');
+// The level that introduces each skill, for the tooltip on locked slots.
+const unlockedAt = Object.fromEntries(LEVELS.map((level, i) => [level.introduces.id, i]));
+const perfect = (level, saved) => saved === level.total;
+
+let game, levelIndex = 0, selected = null, paused = false, speed = demo ? 3 : 1, zoom = 1;
+let playback = null; // Drives the game from recorded inputs in the demo tour and replays.
+let watching = null; // The replay being watched: { entry, label }.
+let intermission = 0, lastResult = null;
 let hovered = null, pointer = null, keyboardTarget = null, lastTime = 0, accumulator = 0;
 let following = null;
-let audio, score, sound = false, resultShown = false;
-// Keep legacy storage keys so the Gnomes rebrand preserves existing saves.
-let progress = {};
-try {
-  const stored = JSON.parse(localStorage.getItem(`${saveKey}-progress`) || '{}');
-  if (stored && typeof stored === 'object' && !Array.isArray(stored)) {
-    for (const [key, value] of Object.entries(stored)) {
-      if (LEVELS[key] && Number.isInteger(value) && value >= 0 && value <= LEVELS[key].total) progress[key] = value;
-    }
-  }
-} catch { /* Private browsing may disable storage. Playing still works. */ }
-
-const records = {};
-try {
-  const stored = JSON.parse(localStorage.getItem(`${saveKey}-records`) || '{}');
-  LEVELS.forEach((level, i) => {
-    const ticks = stored?.[i]?.ticks;
-    if (Number.isInteger(ticks) && ticks > 0 && ticks <= level.time * TICK_RATE) records[i] = { ticks };
-    const skills = stored?.[i]?.skills;
-    if (records[i] && Number.isInteger(skills) && skills >= 0 && skills <= Object.values(level.skills).reduce((a, b) => a + b, 0)) records[i].skills = skills;
-    const gems = stored?.[i]?.gems;
-    if (records[i] && Number.isInteger(gems) && gems >= 0 && gems <= (level.crystals?.length || 0)) records[i].gems = gems;
-  });
-} catch { /* Records are optional. */ }
+let audio, soundscape, sound = false, resultShown = false;
+const held = new Set();
 
 function announce(message) { $('announcement').textContent = message; }
-
-function tone(type, detail) {
-  if (sound && score) score.effect(type, detail);
-}
+function tone(type, detail) { if (sound && soundscape) soundscape.effect(type, detail); }
 
 TRACKS.forEach((track, i) => $('track').add(new Option(track.name, i)));
 try {
@@ -65,18 +50,19 @@ $('music-enabled').onchange = () => {
   try { localStorage.setItem('lemmings-music-enabled', String($('music-enabled').checked)); } catch { /* Storage is optional. */ }
 };
 
+// All sixteen skills, always, in the order the campaign introduces them.
 SKILLS.forEach((skill, index) => {
   const button = document.createElement('button');
   button.className = 'skill'; button.dataset.skill = skill.id;
   const key = `${index >= 8 ? '⇧' : ''}${index % 8 + 1}`;
-  button.title = `${skill.name} (${key}) — ${skill.help}`;
-  button.innerHTML = `<span class="key">${key}</span><span class="icon" aria-hidden="true">${skill.icon}</span><span class="name">${skill.name}</span><span class="count">0</span>`;
+  button.dataset.key = key;
+  button.innerHTML = `<span class="key">${key}</span><span class="icon" aria-hidden="true">${skill.icon}</span><span class="name">${skill.name}</span><span class="count">0</span><span class="new" hidden>NEW</span>`;
   button.addEventListener('click', () => chooseSkill(skill.id));
   $('skills').append(button);
 });
 
 function chooseSkill(id) {
-  if (demo || !(game.skills[id] > 0)) return;
+  if (demo || watching || !(game.skills[id] > 0)) return;
   selected = id;
   const skill = SKILLS.find(s => s.id === id);
   $('hint').textContent = skill.help;
@@ -85,91 +71,129 @@ function chooseSkill(id) {
   updateUI();
 }
 
-function loadLevel(index, first = false) {
+// One world pixel is drawn at this many CSS pixels; a 960-wide level fills the field.
+const base = () => Math.max(stage.clientWidth, 720) / 960;
+const scale = () => base() * zoom;
+
+function layout() {
+  const s = scale();
+  canvas.style.width = `${game.width * s}px`;
+  canvas.style.height = `${game.height * s}px`;
+  viewport.style.height = `${Math.min(game.height * s, 440 * base())}px`;
+  minimap.width = Math.round(game.width / 4); minimap.height = Math.round(game.height / 4);
+  mapBar.hidden = game.width * s <= stage.clientWidth + 1 && game.height * s <= 440 * base() + 1;
+}
+
+function centerOn(x, y) {
+  const s = scale();
+  viewport.scrollLeft = x * s - viewport.clientWidth / 2;
+  viewport.scrollTop = y * s - viewport.clientHeight / 2;
+}
+
+function loadLevel(index, replay = null) {
   levelIndex = index;
+  const level = LEVELS[index];
   const url = new URL(location.href);
   url.searchParams.set('level', index + 1);
   history.replaceState(null, '', url);
-  if (!demo) {
-    try { localStorage.setItem(`${saveKey}-last-level`, String(index)); } catch { /* Returning to an expedition is optional. */ }
-    $('watch-demo').href = `?demo=1&level=${index + 1 + (preview ? CLASSIC.length : 0)}`;
+  watching = replay;
+  if (!demo && !replay) {
+    try { localStorage.setItem('gnomes-v2-last-level', level.id); } catch { /* Returning to an expedition is optional. */ }
+    $('watch-demo').href = `?demo=1&level=${index + 1}`;
     speed = 1;
   }
-  $('share').textContent = 'Copy level link';
-  game = new Game(LEVELS[index]);
-  $('skills').style.setProperty('--skill-columns', Math.min(8, Object.keys(game.skills).length));
+  game = new Game(level);
+  playback = demo ? new Playback(ROUTES[level.id][0].inputs) : replay ? new Playback(replay.entry.inputs) : null;
   paused = false; resultShown = false; hovered = null; keyboardTarget = null; pointer = null;
-  accumulator = 0;
-  following = null;
-  selected = Object.keys(game.skills).find(id => !['bomber', 'blocker'].includes(id)) || 'blocker';
+  accumulator = 0; following = null; intermission = 0;
+  const offered = Object.keys(game.skills);
+  selected = demo || replay ? null : offered.includes(level.introduces.id) ? level.introduces.id : offered[0];
   renderer.reset(game, index);
-  $('viewport').classList.remove('zoomed');
-  $('viewport').scrollTop = 0;
-  $('viewport').scrollLeft = 0;
-  $('level-meta').textContent = `${preview ? 'Underbough preview' : 'Level'} ${pad(index + 1)} / ${pad(LEVELS.length)} · ${game.level.theme}`;
-  $('level-title').textContent = game.level.name;
-  $('goal').textContent = `Save ${game.level.need} of ${game.level.total} gnomes`;
-  $('saved-goal').textContent = `/ ${pad(game.level.need)} needed`;
-  $('hint').textContent = game.level.hint;
-  $('selection-note').textContent = 'Select a skill. Click a gnome.';
+  layout();
+  centerOn(...level.spawn);
+  const chapter = CHAPTERS.find(c => c.number === level.chapter);
+  $('level-meta').textContent = `Chapter ${chapter.number} · ${chapter.name} · Level ${pad(index + 1)} / ${pad(LEVELS.length)}`;
+  $('level-title').textContent = level.name;
+  $('saved-goal').textContent = `/ ${pad(level.need)} needed`;
+  $('hint').textContent = level.hint;
+  $('selection-note').textContent = demo || replay ? 'Watching. Your records are unchanged.' : 'Select a skill. Click a gnome.';
   $('release').value = 5; $('release-value').textContent = 5;
-  $('briefing').hidden = demo;
-  $('result-stats').hidden = true;
-  $('replay').hidden = true;
+  $('release').disabled = demo || !!replay;
+  $('replay-bar').hidden = !replay;
+  $('pause-label').querySelector('span').textContent = demo || replay ? 'Resume, step, or drag the timeline to study the run.' : 'Take your time. You can still assign skills.';
+  $('briefing').hidden = demo || !!replay;
   if (demo) {
-    const underbough = index >= CLASSIC.length;
-    $('level-meta').textContent = `${underbough ? 'Underbough' : 'Classic'} · Demo ${pad(index + 1)} / ${LEVELS.length} · ${game.level.theme}`;
     $('tour-level').value = index;
-    $('tour-play').href = underbough ? `?campaign=underbough-preview&level=${index - CLASSIC.length + 1}` : `?level=${index + 1}`;
-    $('tour-action').textContent = 'Opening the entrance';
-    $('selection-note').textContent = 'Watching the guide. Your records are unchanged.';
-    selected = null;
-    intermission = 0;
+    $('tour-play').href = `?level=${index + 1}`;
+    $('tour-action').textContent = ROUTES[level.id][0].name;
     game.start();
-  } else if (!first) {
-    $('briefing-kicker').textContent = `Level ${pad(index + 1)} · ${game.level.difficulty}`;
-    $('briefing-title').textContent = game.level.name;
-    $('briefing-copy').textContent = game.level.hint;
-    $('briefing-foot').textContent = `Save ${game.level.need} of ${game.level.total} · ${game.level.time / 60} minutes`;
-    $('start').textContent = 'Let’s go! ▶';
-  }
+  } else if (replay) {
+    $('scrub').max = replay.entry.ticks; $('scrub').value = 0;
+    $('replay-info').textContent = `${replay.label} · ${replay.entry.saved}/${level.total} rescued`;
+    game.start();
+  } else brief();
   updateUI();
 }
 
+function brief() {
+  const level = game.level;
+  const intro = INTRODUCTIONS[`${level.introduces.type}:${level.introduces.id}`];
+  $('briefing-kicker').textContent = `Level ${pad(levelIndex + 1)} · ${KINDS[level.introduces.type]}`;
+  $('briefing-intro').hidden = !intro;
+  if (intro) {
+    $('intro-icon').textContent = intro.icon;
+    $('intro-title').textContent = intro.title;
+    $('intro-copy').textContent = intro.copy;
+  }
+  $('briefing-title').textContent = level.name;
+  $('briefing-copy').textContent = level.hint;
+  const best = records.best(level.id);
+  $('briefing-foot').textContent = `Save ${level.need} of ${level.total} · ${clock(level.time)}${best ? ` · Best score ${best.score}` : ''}`;
+  $('result-stats').hidden = true;
+  $('replay').hidden = true;
+  $('start').textContent = 'Let’s go! ▶';
+}
+
 function updateUI() {
-  const track = $('track').value === 'auto' ? Math.floor(levelIndex / 8) % TRACKS.length : Number($('track').value);
+  const level = game.level;
+  const track = $('track').value === 'auto' ? (level.chapter - 1) % TRACKS.length : Number($('track').value);
   $('track-name').textContent = `Original score: ${TRACKS[track].name}`;
-  $('out').textContent = `${pad(game.released)} / ${pad(game.level.total)}`;
+  $('out').textContent = `${pad(game.released)} / ${pad(level.total)}`;
   $('saved').textContent = pad(game.saved);
-  $('goal').textContent = game.saved >= game.level.need ? `✓ ${medal(game.level, game.saved) || 'Goal met — rescue more for a perfect run!'}` : `Save ${game.level.need} of ${game.level.total} gnomes`;
+  $('goal').textContent = game.saved >= level.need ? `✓ ${perfect(level, game.saved) ? 'Perfect rescue!' : 'Goal met — rescue more for a better score!'}` : `Save ${level.need} of ${level.total} gnomes`;
   $('lost').textContent = pad(game.dead);
-  $('crowd-status').textContent = `${game.released - game.saved - game.dead} in the field · ${game.level.total - game.released} waiting`;
-  $('crystals').hidden = !game.level.crystals?.length;
-  $('crystals').textContent = `◆ Crystals ${game.crystals.size}/${game.level.crystals?.length || 0} · ${game.exitOpen ? 'Exit open' : `Need ${game.level.requiredCrystals} to unlock`}`;
-  const seconds = Math.max(0, game.level.time - Math.floor(game.tick / TICK_RATE));
-  $('time').textContent = `${pad(Math.floor(seconds / 60))}:${pad(seconds % 60)}`;
-  $('rescue-fill').style.width = `${Math.min(100, game.saved / game.level.need * 100)}%`;
+  $('crowd-status').textContent = `${game.released - game.saved - game.dead} in the field · ${level.total - game.released} waiting`;
+  $('crystals').hidden = !level.crystals?.length;
+  $('crystals').textContent = `◆ Crystals ${game.crystals.size}/${level.crystals?.length || 0} · ${game.exitOpen ? 'Exit open' : `Need ${level.requiredCrystals} to unlock`}`;
+  $('time').textContent = clock(Math.max(0, level.time - Math.floor(game.tick / TICK_RATE)));
+  $('rescue-fill').style.width = `${Math.min(100, game.saved / level.need * 100)}%`;
   $('pause').innerHTML = paused ? '▶ <span>Resume</span>' : 'Ⅱ <span>Pause</span>';
   $('pause').setAttribute('aria-pressed', String(paused));
   $('pause-label').hidden = !paused || game.status !== 'running';
   $('speed').innerHTML = `▶▶ <span>${speed}×</span>`;
   $('speed').setAttribute('aria-pressed', String(speed !== 1));
-  $('pause').disabled = game.status !== 'running';
-  $('step').disabled = game.status !== 'running';
-  $('zoom').disabled = game.status !== 'running';
+  for (const id of ['pause', 'step']) $(id).disabled = game.status !== 'running';
   $('follow').disabled = game.status !== 'running' || !game.lemmings.some(w => w.alive);
   $('follow').setAttribute('aria-pressed', String(following !== null));
   $('follow').textContent = following === null ? 'Follow gnome' : `Following #${following + 1}`;
-  $('zoom').setAttribute('aria-pressed', String($('viewport').classList.contains('zoomed')));
-  $('zoom').textContent = $('viewport').classList.contains('zoomed') ? 'Zoom out' : 'Zoom in';
-  $('nuke').disabled = demo || game.status !== 'running' || game.nuking;
+  $('zoom').setAttribute('aria-pressed', String(zoom !== 1));
+  $('zoom').textContent = zoom !== 1 ? 'Zoom out' : 'Zoom in';
+  $('nuke').disabled = demo || !!watching || game.status !== 'running' || game.nuking;
   for (const button of $('skills').children) {
-    const count = game.skills[button.dataset.skill] || 0;
-    button.hidden = !(button.dataset.skill in game.level.skills);
+    const id = button.dataset.skill, skill = SKILLS.find(s => s.id === id);
+    const offered = id in level.skills, count = game.skills[id] || 0;
+    button.classList.toggle('locked', !offered);
     button.querySelector('.count').textContent = pad(count);
-    button.disabled = demo || !count;
-    button.setAttribute('aria-pressed', String(button.dataset.skill === selected));
-    button.setAttribute('aria-label', `${SKILLS.find(s => s.id === button.dataset.skill).name}, ${count} remaining`);
+    button.querySelector('.new').hidden = !(level.introduces.type === 'skill' && level.introduces.id === id);
+    button.disabled = demo || !!watching || !count;
+    button.setAttribute('aria-pressed', String(id === selected));
+    button.title = offered ? `${skill.name} (${button.dataset.key}) — ${skill.help}`
+      : unlockedAt[id] > levelIndex ? `${skill.name} — unlocks in level ${unlockedAt[id] + 1}` : `${skill.name} — unlocks later in the campaign`;
+    button.setAttribute('aria-label', `${skill.name}, ${offered ? `${count} remaining` : 'not unlocked yet'}`);
+  }
+  if (watching) {
+    $('scrub').value = game.tick;
+    $('scrub-value').textContent = `${(game.tick / TICK_RATE).toFixed(1)}s`;
   }
 }
 
@@ -179,28 +203,32 @@ function openModal(title, html) {
   modal.showModal();
 }
 
+// Leaving a running attempt loses it, so ask first.
+function leave(title, copy, label, action) {
+  if (!demo && !watching && game.status === 'running') confirmAction(title, copy, label, action);
+  else action();
+}
+
 function levelMenu() {
   if (demo) { $('tour-level').focus(); return; }
-  const completed = LEVELS.filter((level, i) => progress[i] >= level.need).length;
-  const stars = LEVELS.filter((level, i) => medal(level, progress[i])).length;
-  const next = LEVELS.findIndex((level, i) => !(progress[i] >= level.need));
-  openModal(preview ? 'The Underbough Ascent · Preview' : 'Classic expeditions', `<p class="dialog-copy"><strong>${completed}/${LEVELS.length} completed · ★ ${stars} ${preview ? 'relay medals' : 'perfect rescues'}</strong><br>${preview ? 'Two playable prototypes. Master the aqueduct, then try the sixteen-skill relay.' : 'Every level is open to explore. Your best rescues are saved on this browser.'}</p>
-    <div class="menu-tools"><button id="switch-campaign">${preview ? '← Return to Classic' : 'Try the Underbough preview →'}</button></div>
-    <div class="menu-tools"><label ${preview ? 'hidden' : ''}>Chapter <select id="chapter"><option value="all">All expeditions</option><option value="0">1 · The old paths</option><option value="1">2 · New horizons</option><option value="2">3 · Crystal frontiers</option><option value="3">4 · The encore</option><option value="4">5 · The clockwork garden</option></select></label><label>Search <input id="level-search" type="search" placeholder="Name or skill"></label></div>
-    <div class="menu-tools"><label><input id="unfinished" type="checkbox"> Unfinished only</label>${next < 0 ? '' : `<button data-level="${next}">Continue campaign → ${pad(next + 1)}</button>`}</div>
+  const completed = LEVELS.filter(level => records.best(level.id)).length;
+  const stars = LEVELS.filter(level => perfect(level, records.best(level.id)?.saved)).length;
+  const next = LEVELS.findIndex(level => !records.best(level.id));
+  openModal('Expeditions', `<p class="dialog-copy"><strong>${completed}/${LEVELS.length} completed · ★ ${stars} perfect rescues</strong><br>Every level is open. Each one teaches one new trick. Scores and replays are saved on this browser.</p>
+    <div class="menu-tools"><label>Chapter <select id="chapter"><option value="all">All chapters</option>${CHAPTERS.map(c => `<option value="${c.number}">${c.number} · ${c.name}</option>`).join('')}</select></label><label>Search <input id="level-search" type="search" placeholder="Name or skill"></label></div>
+    <div class="menu-tools"><label><input id="unfinished" type="checkbox"> Unfinished only</label>${next < 0 ? '' : `<button data-level="${next}">Continue → ${pad(next + 1)}</button>`}</div>
     <p id="no-levels" class="dialog-copy" hidden>No expeditions match. Try another chapter or search.</p>
-    <div class="level-list">${LEVELS.map((level, i) => `<button class="level-card" data-level="${i}"><small>${pad(i + 1)} · ${level.difficulty}</small>${level.name}<small>Save ${level.need} of ${level.total}</small><span class="best">${medal(level, progress[i]) ? `★ ${medal(level, progress[i])}` : progress[i] === undefined ? 'Not completed yet' : `✓ Best: ${progress[i]} rescued`}</span>${records[i] ? `<small>Fastest ${(records[i].ticks / TICK_RATE).toFixed(1)}s${records[i].skills === undefined ? '' : ` · Fewest skills ${records[i].skills}`}${level.crystals?.length ? ` · ◆ ${records[i].gems || 0}/${level.crystals.length}` : ''}</small>` : ''}</button>`).join('')}</div>`);
-  $('switch-campaign').onclick = () => {
-    const change = () => location.assign(preview ? './' : '?campaign=underbough-preview');
-    if (game.status !== 'running') return change();
-    modal.close();
-    confirmAction('Change campaign?', 'This attempt will restart. Your completed rescues are kept.', 'Change campaign', change);
-  };
+    <div class="level-list">${LEVELS.map((level, i) => {
+      const best = records.best(level.id), kept = records.level(level.id);
+      const intro = INTRODUCTIONS[`${level.introduces.type}:${level.introduces.id}`];
+      return `<button class="level-card" data-level="${i}"><small>${pad(i + 1)} · ${KINDS[level.introduces.type]}: ${intro?.title || level.introduces.id}</small>${level.name}<small>Save ${level.need} of ${level.total}</small><span class="best">${best ? `${perfect(level, best.saved) ? '★' : '✓'} Best score ${best.score} · ${best.saved} rescued` : 'Not completed yet'}</span>${kept.recent.length ? `<small>${kept.recent.length + kept.scores.length} replays saved</small>` : ''}</button>`;
+    }).join('')}</div>`);
   const filterLevels = () => {
     for (const card of $('modal-content').querySelectorAll('.level-card')) {
-      const index = Number(card.dataset.level), level = LEVELS[index];
+      const level = LEVELS[Number(card.dataset.level)];
       const text = `${level.name} ${level.theme} ${Object.keys(level.skills).map(id => `${id} ${skillName(id)}`).join(' ')}`.toLowerCase();
-      card.hidden = ($('chapter').value !== 'all' && Math.floor(index / 8) !== Number($('chapter').value)) || !text.includes($('level-search').value.trim().toLowerCase()) || ($('unfinished').checked && progress[index] >= level.need);
+      card.hidden = ($('chapter').value !== 'all' && level.chapter !== Number($('chapter').value)) ||
+        !text.includes($('level-search').value.trim().toLowerCase()) || ($('unfinished').checked && !!records.best(level.id));
     }
     $('no-levels').hidden = !!$('modal-content').querySelector('.level-card:not([hidden])');
   };
@@ -210,28 +238,43 @@ function levelMenu() {
   $('modal-content').querySelectorAll('[data-level]').forEach(button => button.addEventListener('click', () => {
     const index = Number(button.dataset.level);
     modal.close();
-    if (game.status === 'running') confirmAction('Leave this expedition?', 'Your current attempt will restart. Completed levels and best rescues are kept.', 'Change level', () => loadLevel(index));
-    else loadLevel(index);
+    leave('Leave this expedition?', 'Your current attempt will end. Scores and replays are kept.', 'Change level', () => loadLevel(index));
+  }));
+}
+
+function scoresDialog() {
+  const level = game.level, kept = records.level(level.id);
+  const row = (entry, kind, i) => `<tr><td>${kind === 'scores' ? i + 1 : entry.won ? '✓' : '✗'}</td><td>${entry.won ? entry.score : '—'}</td><td>${entry.saved}/${level.total}</td><td>${entry.used}</td><td>${(entry.ticks / TICK_RATE).toFixed(1)}s</td><td>${new Date(entry.date).toLocaleDateString()}</td><td>${playable(level, entry) ? `<button data-watch="${kind}:${i}">Watch ▶</button>` : '<small>Older version</small>'}</td></tr>`;
+  const table = (kind, empty) => kept[kind].length ? `<table class="scores"><thead><tr><th>${kind === 'scores' ? '#' : ''}</th><th>Score</th><th>Saved</th><th>Skills</th><th>Time</th><th>Date</th><th></th></tr></thead><tbody>${kept[kind].map((entry, i) => row(entry, kind, i)).join('')}</tbody></table>` : `<p class="dialog-copy">${empty}</p>`;
+  openModal(`${level.name}`, `<p class="dialog-copy">Score = 1000 per gnome saved, 100 per unused skill, 10 per second left. Saving one more gnome always beats style points.</p>
+    <h3>High scores</h3>${table('scores', 'No wins yet. Your first rescue sets the record.')}
+    <h3>Recent attempts</h3>${table('recent', 'Attempts you finish appear here, so you can rewatch them.')}`);
+  $('modal-content').querySelectorAll('[data-watch]').forEach(button => button.addEventListener('click', () => {
+    const [kind, i] = button.dataset.watch.split(':');
+    const entry = kept[kind][Number(i)];
+    modal.close();
+    leave('Watch a replay?', 'Your current attempt will end.', 'Watch replay', () =>
+      loadLevel(levelIndex, { entry, label: kind === 'scores' ? `High score #${Number(i) + 1}` : 'Recent attempt' }));
   }));
 }
 
 function help() {
   const mechanics = {
-    water: 'Water needs a Swimmer. A Drifter does not protect against drowning.',
+    water: 'Deep water drowns anyone who cannot swim. A Drifter does not help.',
     portals: 'Enter the blue portal to emerge at its matching orange exit.',
     gates: 'Walk onto the numbered pressure switch to open its gate permanently.',
     springs: 'Gold spring pads launch walkers across short gaps without spending a skill.',
     wind: 'Arrow-marked wind carries open parachutes in the indicated direction.',
-    conveyors: 'Gold belts add walking speed in their arrow direction. Ordinary walkers stall against them; Runners can push through. Working, jumping, and falling gnomes are not carried. Belts are not bridges.',
-    patrols: 'Moving saws follow dotted rails, even with reduced motion enabled. Their red housings mark the danger area. Shield protects for six seconds; building a route above them also works.',
+    conveyors: 'Gold belts add walking speed in their arrow direction. Ordinary walkers stall against them; Runners can push through.',
+    patrols: 'Moving saws follow dotted rails. Their red housings mark the danger area.',
     hazards: 'Hazards are fatal without a Shield. Cycling traps are safe only while marked SAFE.',
     crystals: 'Collect crystals by walking close to them. The counter shows how many unlock HOME.',
   };
-  openModal('Small hats. Clever plans.', `<p class="dialog-copy">Gnomes walk on their own and turn at walls. Select a skill, then click a gnome. Falls over 100 pixels are fatal without a Drifter. Silver terrain is indestructible.</p>
+  openModal('Small hats. Clever plans.', `<p class="dialog-copy">Gnomes walk on their own and turn at walls. Select a skill, then click a gnome. Falls over 100 pixels are fatal without a Drifter. Silver terrain is steel: nothing digs through it.</p>
     <h3>In this expedition</h3><p class="dialog-copy">${game.level.hint}</p>
     ${Object.entries(mechanics).filter(([key]) => game.level[key]?.length).map(([, text]) => `<p class="dialog-copy">${text}</p>`).join('')}
     <div class="guide">${SKILLS.filter(s => s.id in game.level.skills).map(s => { const i = SKILLS.indexOf(s); return `<div><strong>${i >= 8 ? 'Shift+' : ''}${i % 8 + 1} · ${s.name}</strong><p>${s.help}</p></div>`; }).join('')}</div>
-    <p class="dialog-copy" style="margin-top:22px"><b>Controls:</b> 1–8 select classic skills; Shift+1–8 select expansion skills. Space pauses; F cycles 1×, 3×, 0.5×; period steps one tick; R restarts. Focus the field and use ←/→ to select a gnome, Enter to assign. Skills work while paused. The hatch keeps dropping gnomes while the clock runs. Release rate changes their spacing; Pause freezes the whole field. Direction filtering separates overlapping gnomes. Zoom magnifies the field; scroll to explore, or Follow a keyboard-selected gnome.</p>`);
+    <p class="dialog-copy" style="margin-top:22px"><b>Controls:</b> 1–8 select the first eight skills; Shift+1–8 the rest. W A S D, the mouse wheel, the edges of the field, or the map scroll big levels. Space pauses; F changes speed; period steps one tick; R restarts. Focus the field and use ←/→ to select a gnome, Enter to assign. Skills work while paused. Every attempt is saved as a replay under High scores &amp; replays.</p>`);
 }
 
 function confirmAction(title, copy, label, action) {
@@ -241,41 +284,36 @@ function confirmAction(title, copy, label, action) {
 }
 
 function restart() {
-  if (!demo && game.status === 'running') confirmAction('Another way home?', 'Restart this level with a fresh group and all your skills restored.', 'Restart level', () => loadLevel(levelIndex));
-  else loadLevel(levelIndex);
+  if (watching) loadLevel(levelIndex, watching);
+  else leave('Another way home?', 'Restart this level with a fresh group and all your skills restored.', 'Restart level', () => loadLevel(levelIndex));
 }
 
 function results() {
   resultShown = true;
-  $('viewport').classList.remove('zoomed');
-  $('viewport').scrollTop = 0; $('viewport').scrollLeft = 0;
-  paused = false;
-  const won = game.status === 'won';
+  const won = game.status === 'won', level = game.level;
   if (demo) {
-    $('tour-action').textContent = `${game.saved}/${game.level.total} rescued · ${won ? 'Next expedition shortly' : 'Route failed'}`;
+    $('tour-action').textContent = `${game.saved}/${level.total} rescued · ${won ? 'Next expedition shortly' : 'Route failed'}`;
     if (won) intermission = 3000;
     return;
   }
-  const used = Object.entries(game.level.skills).reduce((sum, [id, count]) => sum + count - game.skills[id], 0);
-  if (won) {
-    progress[levelIndex] = Math.max(progress[levelIndex] || 0, game.saved);
-    records[levelIndex] = { ticks: Math.min(records[levelIndex]?.ticks ?? Infinity, game.tick), skills: Math.min(records[levelIndex]?.skills ?? Infinity, used), gems: Math.max(records[levelIndex]?.gems || 0, game.crystals.size) };
-    try { localStorage.setItem(`${saveKey}-records`, JSON.stringify(records)); } catch { /* Records are optional. */ }
-    try { localStorage.setItem(`${saveKey}-progress`, JSON.stringify(progress)); } catch { /* Storage is optional. */ }
+  if (watching) {
+    $('replay-info').textContent = `${watching.label} · finished · ${game.saved}/${level.total} rescued`;
+    return;
   }
-  const complete = won && LEVELS.every((level, i) => progress[i] >= level.need);
+  paused = false;
+  const { entry, rank } = records.add(game);
+  lastResult = entry;
   $('briefing').hidden = false;
+  $('briefing-intro').hidden = true;
   $('result-stats').hidden = false;
-  $('replay').hidden = !won;
-  $('result-stats').textContent = `Skills used: ${used}${won ? ` · Fewest in a win: ${records[levelIndex].skills}` : ''}`;
-  if (game.level.crystals?.length) $('result-stats').textContent += ` · ◆ ${game.crystals.size}/${game.level.crystals.length}${game.crystals.size === game.level.crystals.length ? ' All crystals!' : ''}`;
-  const award = medal(game.level, game.saved);
-  $('briefing-kicker').textContent = won ? complete ? (preview ? 'Both Underbough relays mastered!' : 'Every expedition completed!') : award ? `★ ${award}` : 'A little victory!' : 'There’s another way.';
-  $('briefing-title').textContent = won ? complete ? 'You brought them home.' : 'Home, sweet home.' : 'Let’s try a new plan.';
-  $('briefing-copy').textContent = `${game.saved} of ${game.level.total} gnomes rescued. ${won ? 'The kettle is on. Hats off to you.' : `You needed ${game.level.need}. ${game.tick >= game.level.time * TICK_RATE ? 'Time ran out.' : 'Try pausing to plan your next move.'}`}`;
-  $('briefing-foot').textContent = won ? `Time: ${(game.tick / TICK_RATE).toFixed(1)}s · Fastest win: ${(records[levelIndex].ticks / TICK_RATE).toFixed(1)}s` : game.level.hint;
+  $('replay').hidden = false;
+  $('result-stats').textContent = won ? `Score ${entry.score} · ${entry.used} skill${entry.used === 1 ? "" : "s"} · ${(entry.ticks / TICK_RATE).toFixed(1)}s` : `Skills used: ${skillsUsed(game)}`;
+  $('briefing-kicker').textContent = won ? rank === 1 ? '★ New best score!' : rank ? `High score #${rank}` : 'A little victory!' : 'There’s another way.';
+  $('briefing-title').textContent = won ? perfect(level, game.saved) ? 'Perfect rescue!' : 'Home, sweet home.' : 'Let’s try a new plan.';
+  $('briefing-copy').textContent = `${game.saved} of ${level.total} gnomes rescued. ${won ? 'The kettle is on. Hats off to you.' : `You needed ${level.need}. ${game.tick >= level.time * TICK_RATE ? 'Time ran out.' : 'Watch the run back to see where it went wrong.'}`}`;
+  $('briefing-foot').textContent = won ? `Best score: ${records.best(level.id).score}` : level.hint;
   $('start').textContent = won ? levelIndex < LEVELS.length - 1 ? 'Next expedition ▶' : 'Choose an expedition ▦' : 'Try again ↻';
-  announce(`${won ? 'Level complete.' : 'Level failed.'} ${game.saved} rescued.`);
+  announce(`${won ? 'Level complete.' : 'Level failed.'} ${game.saved} rescued.${rank ? ` High score number ${rank}.` : ''}`);
   $('start').focus({ preventScroll: true });
 }
 
@@ -290,8 +328,13 @@ function nearest(x, y) {
   return best;
 }
 
+function toWorld(clientX, clientY) {
+  const rect = canvas.getBoundingClientRect();
+  return [(clientX - rect.left) * game.width / rect.width, (clientY - rect.top) * game.height / rect.height];
+}
+
 function assign(id) {
-  if (demo || !game.lemmings.some(w => w.id === id && targetable(w))) return;
+  if (demo || watching || !selected || !game.lemmings.some(w => w.id === id && targetable(w))) return;
   if (game.assign(id, selected)) {
     announce(`${skillName(selected)} assigned. ${game.skills[selected]} remaining.`);
     $('selection-note').textContent = `${skillName(selected)} assigned! ${game.skills[selected]} left.`;
@@ -302,15 +345,9 @@ function assign(id) {
   updateUI();
 }
 
-canvas.addEventListener('pointermove', event => {
-  pointer = { x: event.clientX, y: event.clientY };
-  keyboardTarget = null;
-});
+canvas.addEventListener('pointermove', event => { pointer = { x: event.clientX, y: event.clientY }; keyboardTarget = null; });
 canvas.addEventListener('pointerleave', () => { pointer = null; hovered = null; });
-canvas.addEventListener('click', event => {
-  const rect = canvas.getBoundingClientRect();
-  assign(nearest((event.clientX - rect.left) * WIDTH / rect.width, (event.clientY - rect.top) * HEIGHT / rect.height));
-});
+canvas.addEventListener('click', event => assign(nearest(...toWorld(event.clientX, event.clientY))));
 canvas.addEventListener('keydown', event => {
   const alive = game.lemmings.filter(targetable).sort((a, b) => a.x - b.x);
   if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
@@ -318,16 +355,26 @@ canvas.addEventListener('keydown', event => {
     if (!alive.length) return;
     const current = alive.findIndex(w => w.id === keyboardTarget);
     const direction = event.key === 'ArrowRight' ? 1 : -1;
-    const index = current < 0 ? (direction > 0 ? 0 : alive.length - 1) : (current + direction + alive.length) % alive.length;
-    const next = alive[index];
+    const next = alive[current < 0 ? (direction > 0 ? 0 : alive.length - 1) : (current + direction + alive.length) % alive.length];
     keyboardTarget = next.id;
     if (following !== null) following = next.id;
-    const scale = canvas.clientWidth / WIDTH;
-    $('viewport').scrollLeft = Math.max(0, next.x * scale - $('viewport').clientWidth / 2);
-    $('viewport').scrollTop = Math.max(0, next.y * scale - $('viewport').clientHeight / 2);
-    announce(`Gnome ${next.id + 1}, ${skillName(next.state)}${['climber', 'floater', 'runner', 'swimmer', 'shield'].filter(s => next[s]).map(s => `, ${skillName(s)}`).join('')}.`);
+    centerOn(next.x, next.y);
+    announce(`Gnome ${next.id + 1}, ${skillName(next.state)}${PERMANENT.filter(s => next[s]).map(s => `, ${skillName(s)}`).join('')}.`);
   }
   if (event.key === 'Enter') { event.preventDefault(); assign(keyboardTarget); }
+});
+
+// The map shows the whole level; click or drag it to move the view.
+minimap.addEventListener('pointerdown', event => {
+  minimap.setPointerCapture(event.pointerId);
+  const move = e => {
+    const rect = minimap.getBoundingClientRect();
+    following = null;
+    centerOn((e.clientX - rect.left) / rect.width * game.width, (e.clientY - rect.top) / rect.height * game.height);
+  };
+  move(event);
+  minimap.onpointermove = move;
+  minimap.onpointerup = () => { minimap.onpointermove = null; };
 });
 
 $('start').onclick = () => {
@@ -339,14 +386,18 @@ $('start').onclick = () => {
 $('pause').onclick = () => { if (game.status === 'running') { paused = !paused; updateUI(); } };
 function tick() {
   if (game.status !== 'running') return;
-  if (demo) driveDemo(game);
+  playback?.drive(game);
   game.update();
 }
 $('step').onclick = () => {
   if (game.status !== 'running') return;
   paused = true; accumulator = 0; tick(); updateUI();
 };
-$('speed').onclick = () => { speed = speed === 1 ? 3 : speed === 3 ? .5 : 1; updateUI(); };
+$('speed').onclick = () => {
+  const speeds = demo || watching ? [1, 3, 8, .5] : [1, 3, .5];
+  speed = speeds[(speeds.indexOf(speed) + 1) % speeds.length] ?? 1;
+  updateUI();
+};
 $('direction').onchange = () => { keyboardTarget = null; hovered = null; };
 $('share').onclick = async () => {
   try { await navigator.clipboard.writeText(location.href); announce('Level link copied.'); $('share').textContent = 'Link copied ✓'; }
@@ -362,23 +413,36 @@ $('fullscreen').onclick = async () => {
 document.addEventListener('fullscreenchange', () => {
   $('fullscreen').setAttribute('aria-pressed', String(!!document.fullscreenElement));
   $('fullscreen').textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen ⛶';
-  pointer = null;
+  pointer = null; layout();
 });
+addEventListener('resize', () => layout());
 $('follow').onclick = () => {
   following = following === null ? (game.lemmings.find(w => w.id === keyboardTarget && w.alive) || game.lemmings.find(w => w.alive))?.id ?? null : null;
   pointer = null; updateUI();
 };
 $('zoom').onclick = () => {
-  $('viewport').classList.toggle('zoomed');
-  pointer = null;
-  const scale = canvas.clientWidth / WIDTH;
-  const target = game.lemmings.find(w => w.id === hovered && w.alive) || { x: game.level.spawn[0], y: game.level.spawn[1] };
-  $('viewport').scrollLeft = target.x * scale - $('viewport').clientWidth / 2;
-  $('viewport').scrollTop = target.y * scale - $('viewport').clientHeight / 2;
-  updateUI();
+  const target = game.lemmings.find(w => w.id === hovered && w.alive);
+  const s = scale();
+  const [x, y] = target ? [target.x, target.y] : [(viewport.scrollLeft + viewport.clientWidth / 2) / s, (viewport.scrollTop + viewport.clientHeight / 2) / s];
+  zoom = zoom === 1 ? 1.5 : 1;
+  pointer = null; layout(); centerOn(x, y); updateUI();
 };
 $('restart').onclick = restart;
-$('replay').onclick = () => loadLevel(levelIndex);
+$('replay').onclick = () => loadLevel(levelIndex, { entry: lastResult, label: 'Your last attempt' });
+$('scores').onclick = scoresDialog;
+$('replay-exit').onclick = () => loadLevel(levelIndex);
+// Seeking re-simulates from the first tick; the engine is deterministic and fast.
+$('scrub').oninput = () => {
+  const target = Number($('scrub').value);
+  game = new Game(game.level);
+  playback = new Playback(watching.entry.inputs);
+  game.start();
+  while (game.tick < target && game.status === 'running') tick();
+  game.events.length = 0;
+  renderer.reset(game, levelIndex);
+  paused = true; resultShown = false; following = null;
+  updateUI();
+};
 $('nuke').onclick = () => confirmAction('End this attempt?', 'Stop releasing gnomes and explode those still outside. Already rescued gnomes are safe. If you met the rescue goal, this still completes the level.', 'Nuke remaining', () => { game.nuke(); paused = false; updateUI(); });
 $('release').oninput = event => {
   game.setReleaseRate(event.target.valueAsNumber);
@@ -391,18 +455,18 @@ modal.addEventListener('click', event => { if (event.target === modal && (event.
 $('sound').onclick = async () => {
   try {
     audio ||= new AudioContext();
-    score ||= new Soundscape(audio);
-    score.volume = Number($('music-volume').value) / 100;
+    soundscape ||= new Soundscape(audio);
+    soundscape.volume = Number($('music-volume').value) / 100;
     await audio.resume(); sound = !sound;
-    score.effects.gain.value = sound ? Number($('effects-volume').value) / 100 : 0;
+    soundscape.effects.gain.value = sound ? Number($('effects-volume').value) / 100 : 0;
     $('sound').textContent = sound ? 'Sound on' : 'Sound off';
     $('sound').setAttribute('aria-pressed', String(sound));
     $('sound').setAttribute('aria-label', sound ? 'Turn sound off' : 'Turn sound on');
     tone('assign');
   } catch { announce('Sound is unavailable in this browser. The game still works.'); }
 };
-$('music-volume').oninput = event => { if (score) score.volume = Number(event.target.value) / 100; };
-$('effects-volume').oninput = event => { if (score && sound) score.effects.gain.value = Number(event.target.value) / 100; };
+$('music-volume').oninput = event => { if (soundscape) soundscape.volume = Number(event.target.value) / 100; };
+$('effects-volume').oninput = event => { if (soundscape && sound) soundscape.effects.gain.value = Number(event.target.value) / 100; };
 for (const id of ['music-volume', 'effects-volume']) {
   try {
     const stored = localStorage.getItem(`lemmings-${id}`), value = Number(stored);
@@ -412,49 +476,88 @@ for (const id of ['music-volume', 'effects-volume']) {
     try { localStorage.setItem(`lemmings-${id}`, $(id).value); } catch { /* Storage is optional. */ }
   });
 }
+const SCROLL_KEYS = { w: [0, -1], a: [-1, 0], s: [0, 1], d: [1, 0] };
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && !modal.open && game.status === 'running') {
     paused = true; accumulator = 0; updateUI(); announce('Paused. Take your time.'); return;
   }
-  if (modal.open || event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.target.matches('input, select, a')) return;
+  if (modal.open || event.ctrlKey || event.metaKey || event.altKey || event.target.matches('input, select, a')) return;
+  const key = event.key.toLowerCase();
+  if (SCROLL_KEYS[key]) {
+    // A tap nudges the view; holding the key keeps scrolling every frame.
+    if (!held.has(key)) { viewport.scrollLeft += SCROLL_KEYS[key][0] * 40; viewport.scrollTop += SCROLL_KEYS[key][1] * 40; }
+    held.add(key); following = null; return;
+  }
+  if (event.repeat) return;
   if (/^Digit[1-8]$/.test(event.code)) chooseSkill(SKILLS[Number(event.code.slice(-1)) - 1 + (event.shiftKey ? 8 : 0)].id);
   if (event.code === 'Space' && !event.target.matches('button')) { event.preventDefault(); $('pause').click(); }
-  if (event.key.toLowerCase() === 'f') $('speed').click();
-  if (event.key === '.') $('step').click();
-  if (event.key.toLowerCase() === 'r') restart();
-  if (event.key.toLowerCase() === 'h') help();
-  if (event.key.toLowerCase() === 'l') levelMenu();
+  if (key === 'f') $('speed').click();
+  if (key === '.') $('step').click();
+  if (key === 'r') restart();
+  if (key === 'h') help();
+  if (key === 'l') levelMenu();
 });
+document.addEventListener('keyup', event => held.delete(event.key.toLowerCase()));
+addEventListener('blur', () => held.clear());
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && game.status === 'running') { paused = true; updateUI(); }
   if (audio) {
     if (document.hidden) {
-      score.music.gain.value = 0;
+      soundscape.music.gain.value = 0;
       audio.suspend().catch(() => {});
     } else if (sound) audio.resume().catch(() => announce('Tap Sound to resume audio.'));
   }
-  accumulator = 0; lastTime = 0;
+  accumulator = 0; lastTime = 0; held.clear();
 });
+
+// Held W A S D keys, or the pointer resting near an edge of the field, scroll the view.
+function scrollView(delta) {
+  let dx = 0, dy = 0;
+  for (const key of held) { dx += SCROLL_KEYS[key][0]; dy += SCROLL_KEYS[key][1]; }
+  if (pointer && following === null && !modal.open) {
+    const r = viewport.getBoundingClientRect(), edge = 28;
+    if (pointer.x - r.left < edge) dx--; else if (r.right - pointer.x < edge) dx++;
+    if (pointer.y - r.top < edge) dy--; else if (r.bottom - pointer.y < edge) dy++;
+  }
+  viewport.scrollLeft += Math.sign(dx) * delta * .7;
+  viewport.scrollTop += Math.sign(dy) * delta * .7;
+}
+
+function drawMap() {
+  if (mapBar.hidden) return;
+  const c = minimap.getContext('2d'), k = minimap.width / game.width, s = scale();
+  c.fillStyle = '#19192e'; c.fillRect(0, 0, minimap.width, minimap.height);
+  c.drawImage(renderer.ground, 0, 0, minimap.width, minimap.height);
+  c.fillStyle = '#3f8fc0';
+  for (const [x, y, width, height] of game.level.water || []) c.fillRect(x * k, y * k, width * k, height * k);
+  c.fillStyle = '#e27ad8'; c.fillRect(game.level.exit[0] * k - 3, game.level.exit[1] * k - 6, 6, 6);
+  c.fillStyle = '#c5f394';
+  for (const w of game.lemmings) if (w.alive) c.fillRect(w.x * k - 1, w.y * k - 4, 2, 4);
+  c.strokeStyle = '#f3f6ba'; c.lineWidth = 1;
+  c.strokeRect(viewport.scrollLeft / s * k + .5, viewport.scrollTop / s * k + .5, viewport.clientWidth / s * k - 1, viewport.clientHeight / s * k - 1);
+}
 
 function frame(now) {
   const delta = lastTime ? Math.min(100, now - lastTime) : 0;
   lastTime = now;
   const active = game.status === 'running' && !paused && !modal.open && !document.hidden;
-  score?.update(active && sound && $('music-enabled').checked, $('track').value === 'auto' ? levelIndex : Number($('track').value) * 8);
+  soundscape?.update(active && sound && $('music-enabled').checked, ($('track').value === 'auto' ? game.level.chapter - 1 : Number($('track').value)) * 8);
   if (active) {
     accumulator += delta * speed;
     while (accumulator >= 1000 / TICK_RATE) { tick(); accumulator -= 1000 / TICK_RATE; }
   } else accumulator = 0;
+  scrollView(delta);
   if (intermission > 0 && !modal.open && !document.hidden) {
     intermission -= delta;
     if (intermission <= 0) loadLevel((levelIndex + 1) % LEVELS.length);
   }
   for (const event of game.events.splice(0)) {
     renderer.effect(event); tone(event.type === 'lost' && event.x === undefined ? 'defeat' : event.type, event);
-    if (demo && event.type === 'assign') {
+    if ((demo || watching) && event.type === 'assign') {
       selected = event.skill;
       keyboardTarget = event.id;
-      $('tour-action').textContent = `#${event.id + 1} · ${skillName(selected)}`;
+      const text = `${(game.tick / TICK_RATE).toFixed(1)}s · #${event.id + 1} · ${skillName(event.skill)}`;
+      $(demo ? 'tour-action' : 'replay-info').textContent = demo ? text : `${watching.label} · ${text}`;
     }
     if (event.type === 'switch') announce('Pressure switch activated. A gate is now open.');
     if (event.type === 'warning') announce(`${event.remaining} seconds remaining.`);
@@ -463,17 +566,14 @@ function frame(now) {
   }
   if (['won', 'lost'].includes(game.status) && !resultShown) results();
   const tracked = game.lemmings.find(w => w.id === following && w.alive);
-  if (tracked) {
-    const scale = canvas.clientWidth / WIDTH;
-    $('viewport').scrollLeft = tracked.x * scale - $('viewport').clientWidth / 2;
-    $('viewport').scrollTop = tracked.y * scale - $('viewport').clientHeight / 2;
-  } else following = null;
-  const rect = canvas.getBoundingClientRect();
-  hovered = pointer ? nearest((pointer.x - rect.left) * WIDTH / rect.width, (pointer.y - rect.top) * HEIGHT / rect.height) : keyboardTarget;
+  if (tracked) centerOn(tracked.x, tracked.y);
+  else following = null;
+  hovered = pointer ? nearest(...toWorld(pointer.x, pointer.y)) : keyboardTarget;
   const target = game.lemmings.find(w => w.id === hovered && targetable(w));
   if (!target) hovered = null;
-  $('target-status').textContent = target ? `#${target.id + 1} ${target.dir > 0 ? '→' : '←'} ${skillName(target.state)}${['climber', 'floater', 'runner', 'swimmer', 'shield'].filter(s => target[s]).map(s => ` · ${skillName(s)}`).join('')}` : 'Point at a gnome to inspect it.';
+  $('target-status').textContent = target ? `#${target.id + 1} ${target.dir > 0 ? '→' : '←'} ${skillName(target.state)}${PERMANENT.filter(s => target[s]).map(s => ` · ${skillName(s)}`).join('')}` : 'Point at a gnome to inspect it.';
   renderer.draw(game, hovered, active);
+  drawMap();
   // DOM values only change at simulation cadence, not for every painted frame.
   if (frame.lastTick !== game.tick) { updateUI(); frame.lastTick = game.tick; }
   requestAnimationFrame(frame);
@@ -483,19 +583,16 @@ if (demo) {
   document.body.classList.add('demo');
   $('tour').hidden = false;
   $('levels-button').hidden = true;
-  $('release').disabled = true;
-  $('pause-label').querySelector('span').textContent = 'Resume or step to watch the next move.';
   canvas.setAttribute('aria-label', 'Demo playfield. Arrow keys inspect gnomes. Space pauses playback.');
   LEVELS.forEach((level, i) => $('tour-level').add(new Option(`${pad(i + 1)} · ${level.name}`, i)));
   $('tour-level').onchange = () => loadLevel(Number($('tour-level').value));
   $('tour-next').onclick = () => loadLevel((levelIndex + 1) % LEVELS.length);
 }
-const linkedLevel = Number(params.get('level')) - 1;
-let lastLevel = 0;
+const linked = Number(params.get('level')) - 1;
+let initial = 0;
 try {
-  const stored = Number(localStorage.getItem(`${saveKey}-last-level`));
-  if (!demo && Number.isInteger(stored) && LEVELS[stored]) lastLevel = stored;
+  const stored = LEVELS.findIndex(level => level.id === localStorage.getItem('gnomes-v2-last-level'));
+  if (!demo && stored >= 0) initial = stored;
 } catch { /* Storage is optional. */ }
-const initialLevel = Number.isInteger(linkedLevel) && LEVELS[linkedLevel] ? linkedLevel : lastLevel;
-loadLevel(initialLevel, !preview && initialLevel === 0);
+loadLevel(Number.isInteger(linked) && LEVELS[linked] ? linked : initial);
 requestAnimationFrame(frame);

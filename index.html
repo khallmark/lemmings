@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#29243d">
-  <meta name="description" content="Guide your Gnomes home through 36 Classic puzzles and two Underbough challenge relays. Sixteen skills, five original music themes and only so many hats to spare.">
+  <meta name="description" content="Guide your Gnomes home. Every expedition teaches one new skill or trick, then asks you to combine it with everything you know. Sixteen skills, replays, high scores, and only so many hats to spare.">
   <title>Gnomes — Small hats. Clever plans.</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%2349a99d' d='M8 22h16v10H8z'/%3E%3Cpath fill='%23f6d5af' d='M9 13h15v9H9z'/%3E%3Cpath fill='%23f5edd8' d='M8 19h16l-8 10z'/%3E%3Cpath fill='%23ed806b' d='M5 15L18 1l9 14z'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
@@ -21,8 +21,8 @@
     </header>
 
     <section class="level-heading" aria-labelledby="level-title">
-      <div><p id="level-meta">Level 01 / 36 · Mosslight hollow</p><h1 id="level-title">A little breakthrough</h1></div>
-      <div class="mission"><span class="mission-dot"></span><div>Bring them home<strong id="goal">Save 8 of 10 gnomes</strong></div></div>
+      <div><p id="level-meta">Level 01 · Mosslight hollow</p><h1 id="level-title">The Way Is Down</h1></div>
+      <div class="mission"><span class="mission-dot"></span><div>Bring them home<strong id="goal">Save 6 of 10 gnomes</strong></div></div>
     </section>
 
     <section class="game-shell" aria-label="Gnomes game">
@@ -31,6 +31,11 @@
         <select id="tour-level" aria-label="Choose a demo expedition"></select>
         <button id="tour-next">Next →</button><a id="tour-play" href="./">Play this level</a>
       </div>
+      <div class="tour-bar replay-bar" id="replay-bar" hidden>
+        <div><strong>Replay</strong> <span id="replay-info" role="status"></span></div>
+        <label class="scrub">Time <input id="scrub" type="range" min="0" value="0" aria-label="Jump to a moment in the replay"><output id="scrub-value">0.0s</output></label>
+        <button id="replay-exit">Play this level</button>
+      </div>
       <div class="status-bar">
         <div><span class="status-label">Out</span><strong id="out">00 / 10</strong></div>
         <div><span class="status-label">Saved</span><strong id="saved">00</strong><span id="saved-goal">/ 08 needed</span></div>
@@ -38,23 +43,26 @@
         <div><span class="status-label">Lost</span><strong id="lost">00</strong></div>
         <div class="time"><span class="status-label">Time</span><strong id="time">02:00</strong></div>
       </div>
-      <div class="viewport" id="viewport">
-        <canvas id="world" width="960" height="440" tabindex="0" aria-label="Game field. Arrow keys select a gnome, Enter assigns. 1 through 8 select classic skills, Shift plus 1 through 8 select expansion skills. Space pauses."></canvas>
+      <div class="stage">
+        <div class="viewport" id="viewport"><canvas id="world" width="960" height="440" tabindex="0" aria-label="Game field. Arrow keys select a gnome, Enter assigns. 1 through 8 select the first eight skills, Shift plus 1 through 8 the rest. W A S D scroll. Space pauses."></canvas></div>
         <div id="pause-label" hidden>Paused <span>Take your time. You can still assign skills.</span></div>
         <div id="briefing" class="briefing">
           <div class="briefing-card">
             <div class="mini-gnomes" aria-hidden="true"><span></span><span></span><span></span></div>
             <p id="briefing-kicker">Small hats. Clever plans.</p>
+            <div id="briefing-intro" class="intro" hidden><span class="intro-icon" id="intro-icon" aria-hidden="true"></span><div><strong id="intro-title"></strong><p id="intro-copy"></p></div></div>
             <h2 id="briefing-title">A little help goes a long way.</h2>
             <p id="briefing-copy">They keep walking. You make the plan. Give your little friends the right skills and guide them safely home.</p>
             <small id="result-stats" hidden></small>
             <button class="primary" id="start">Let’s go! <span aria-hidden="true">▶</span></button>
             <a id="watch-demo" href="?demo=1">Watch demo tour</a>
-            <button id="replay" hidden>Replay for a better record ↻</button>
-            <small id="briefing-foot">16 useful skills · A lot of little lives</small>
+            <button id="replay" hidden>Watch this run ▶</button>
+            <button id="scores" class="link-button">High scores &amp; replays</button>
+            <small id="briefing-foot">One new trick at a time · A lot of little lives</small>
           </div>
         </div>
       </div>
+      <div class="map-bar"><canvas id="minimap" aria-label="Level map. Click or drag to scroll the field."></canvas><span id="map-hint">Scroll with W A S D, the field’s edges, or by dragging this map.</span></div>
       <div class="skill-tray" id="skills" aria-label="Assign a skill"></div>
       <div class="transport">
         <div class="playback"><button id="pause" title="Pause or resume (Space)">Ⅱ <span>Pause</span></button><button id="speed" aria-pressed="false" title="Cycle normal, fast, and half speed (F)">▶▶ <span>1×</span></button><button id="restart" title="Restart level (R)">↻ <span>Restart</span></button></div>
@@ -80,7 +88,7 @@
       <span id="track-name">Original procedural soundtrack · Enable Sound to listen</span>
     </div></details>
     <p id="announcement" class="sr-only" role="status" aria-live="polite"></p>
-    <footer><span>Leave no hat behind.</span><div><span><kbd>1</kbd>–<kbd>8</kbd> skills · Shift for more · <kbd>Esc</kbd> pause · <kbd>H</kbd> help · <kbd>L</kbd> levels</span><a href="playground.html">Legacy walker playground ↗</a></div></footer>
+    <footer><span>Leave no hat behind.</span><div><span><kbd>1</kbd>–<kbd>8</kbd> skills · Shift for more · <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> scroll · <kbd>Esc</kbd> pause · <kbd>H</kbd> help · <kbd>L</kbd> levels</span><a href="playground.html">Legacy walker playground ↗</a></div></footer>
   </main>
 
   <dialog id="modal" aria-labelledby="modal-title"><div class="modal-top"><h2 id="modal-title"></h2><button id="close-modal" aria-label="Close dialog">×</button></div><div id="modal-content"></div></dialog>

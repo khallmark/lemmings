@@ -1,4 +1,4 @@
-import { WIDTH, HEIGHT, SAFE_FALL } from './engine.js';
+import { SAFE_FALL } from './engine.js';
 
 const noise = (x, y) => ((Math.imul(x + 19, 374761393) ^ Math.imul(y + 37, 668265263)) >>> 0) % 101;
 const palettes = [
@@ -18,14 +18,15 @@ export class Renderer {
     this.ctx = canvas.getContext('2d');
     this.ctx.imageSmoothingEnabled = false;
     this.background = document.createElement('canvas');
-    this.background.width = WIDTH; this.background.height = HEIGHT;
     this.ground = document.createElement('canvas');
-    this.ground.width = WIDTH; this.ground.height = HEIGHT;
     this.particles = [];
     this.reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   }
 
   reset(game, index) {
+    const { width: WIDTH, height: HEIGHT } = game;
+    for (const canvas of [this.canvas, this.background, this.ground]) { canvas.width = WIDTH; canvas.height = HEIGHT; }
+    this.ctx.imageSmoothingEnabled = false;
     this.revision = -1;
     this.particles = [];
     this.lastTick = game.tick;
@@ -45,15 +46,16 @@ export class Renderer {
       }
     }
     ctx.globalAlpha = 1;
-    for (let i = 0; i < 85; i++) {
-      const x = (i * 137 + 23) % WIDTH, y = 65 + (i * 79) % 240;
+    for (let i = 0; i < 85 * WIDTH * HEIGHT / 422400; i++) {
+      const x = (i * 137 + 23) % WIDTH, y = 65 + (i * 79) % (HEIGHT - 200);
       ctx.fillStyle = i % 4 ? '#8883a12d' : '#cbd5a963';
       ctx.fillRect(x, y, i % 4 ? 1 : 2, 2);
     }
-    for (const [x, y, width] of game.level.terrain) {
-      if (width < 100) continue;
+    for (const [x, y, width, , material = 1] of game.level.terrain) {
+      if (width < 100 || material === 0) continue;
       for (let i = 24; i < width - 10; i += 73) {
         const xx = x + i;
+        if (!game.at(xx, y) || game.at(xx, y - 1) || game.at(xx + 20, y - 1)) continue;
         ctx.fillStyle = '#6f8565'; ctx.fillRect(xx, y - 9, 2, 9);
         ctx.fillStyle = '#8f79b2'; ctx.fillRect(xx - 4, y - 12, 10, 4);
         ctx.fillStyle = '#c3a9da'; ctx.fillRect(xx - 2, y - 14, 6, 2);
@@ -69,15 +71,23 @@ export class Renderer {
     }
   }
 
+  // Repaints only the terrain that changed. Shading looks up to 8 px above each
+  // pixel, so a change also recolours the band just below it.
   terrain(game) {
     if (game.revision === this.revision) return;
+    const full = this.revision === -1;
     this.revision = game.revision;
+    const dirty = game.takeDirty();
+    if (!full && !dirty) return;
     const ctx = this.ground.getContext('2d');
-    const image = ctx.createImageData(WIDTH, HEIGHT);
+    const x0 = full ? 0 : Math.max(0, dirty[0] - 1), y0 = full ? 0 : Math.max(0, dirty[1] - 1);
+    const x1 = full ? game.width : Math.min(game.width, dirty[2] + 1), y1 = full ? game.height : Math.min(game.height, dirty[3] + 9);
+    if (x1 <= x0 || y1 <= y0) return;
+    const image = ctx.createImageData(x1 - x0, y1 - y0);
     const colors = [...this.colors.slice(2), '#475546', '#41403e', '#617456', '#c9b5f1', '#9e88cc', '#929bad', '#596476', '#c0cad5'];
     const rgb = colors.map(c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)));
-    for (let y = 0; y < HEIGHT; y++) for (let x = 0; x < WIDTH; x++) {
-      const material = game.terrain[y * WIDTH + x];
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+      const material = game.terrain[y * game.width + x];
       if (!material) continue;
       const n = noise(Math.floor(x / 3), Math.floor(y / 3));
       let color;
@@ -86,10 +96,10 @@ export class Renderer {
       else if (!game.at(x, y - 1) || !game.at(x, y - 3)) color = rgb[2];
       else if (!game.at(x, y - 8)) color = rgb[n < 70 ? 1 : 2];
       else color = rgb[n < 12 ? 5 : n < 32 ? 3 : n < 44 ? 4 : 0];
-      const i = (y * WIDTH + x) * 4;
+      const i = ((y - y0) * (x1 - x0) + x - x0) * 4;
       image.data[i] = color[0]; image.data[i + 1] = color[1]; image.data[i + 2] = color[2]; image.data[i + 3] = 255;
     }
-    ctx.putImageData(image, 0, 0);
+    ctx.putImageData(image, x0, y0);
   }
 
   effect(event) {
@@ -196,9 +206,6 @@ export class Renderer {
     }
     this.particles = this.particles.filter(p => p.life > 0);
     c.globalAlpha = 1;
-    if (game.status === 'ready') {
-      for (let i = 0; i < 4; i++) this.lemming({ x: 160 + i * 26, y: game.level.terrain[0][1], dir: 1, state: 'walk' }, i * 5, false);
-    }
   }
 
   entrance([x, y], open) {

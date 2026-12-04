@@ -2,6 +2,8 @@ export const WIDTH = 960;
 export const HEIGHT = 440;
 export const TICK_RATE = 30;
 export const SAFE_FALL = 100;
+// Bump when a rule change would make old replays play out differently.
+export const ENGINE_VERSION = 2;
 
 // Browser-independent, fixed-step simulation. Rendering never changes the world.
 export class Game {
@@ -12,8 +14,12 @@ export class Game {
     this.level = level;
     this.openGates = new Set();
     this.crystals = new Set();
-    this.terrain = new Uint8Array(WIDTH * HEIGHT);
+    this.width = level.width || WIDTH;
+    this.height = level.height || HEIGHT;
+    this.terrain = new Uint8Array(this.width * this.height);
     this.revision = 0;
+    // Union of terrain changed since the renderer last took it; null means nothing.
+    this.dirty = null;
     for (const [x, y, w, h, material = 1] of level.terrain) this.paint(x, y, w, h, material);
     this.lemmings = [];
     this.skills = { ...level.skills };
@@ -24,26 +30,39 @@ export class Game {
     this.status = 'ready';
     this.nuking = false;
     this.events = [];
+    // Every accepted player input as [tick, type, ...args], applied before that tick's update.
+    this.inputs = [];
   }
 
   at(x, y) {
     x = Math.floor(x); y = Math.floor(y);
     if ((this.level.gates || []).some((g, i) => !this.openGates.has(i) &&
       x >= g.rect[0] && x < g.rect[0] + g.rect[2] && y >= g.rect[1] && y < g.rect[1] + g.rect[3])) return 2;
-    return x < 0 || x >= WIDTH || y < 0 || y >= HEIGHT ? 0 : this.terrain[y * WIDTH + x];
+    return x < 0 || x >= this.width || y < 0 || y >= this.height ? 0 : this.terrain[y * this.width + x];
+  }
+
+  markDirty(x, y, width, height) {
+    const d = this.dirty, x1 = x + width, y1 = y + height;
+    this.dirty = d ? [Math.min(d[0], x), Math.min(d[1], y), Math.max(d[2], x1), Math.max(d[3], y1)] : [x, y, x1, y1];
+  }
+
+  takeDirty() {
+    const dirty = this.dirty;
+    this.dirty = null;
+    return dirty;
   }
 
   paint(x, y, width, height, material) {
     let changed = 0;
-    for (let py = Math.max(0, Math.floor(y)); py < Math.min(HEIGHT, Math.ceil(y + height)); py++) {
-      for (let px = Math.max(0, Math.floor(x)); px < Math.min(WIDTH, Math.ceil(x + width)); px++) {
-        const i = py * WIDTH + px;
+    for (let py = Math.max(0, Math.floor(y)); py < Math.min(this.height, Math.ceil(y + height)); py++) {
+      for (let px = Math.max(0, Math.floor(x)); px < Math.min(this.width, Math.ceil(x + width)); px++) {
+        const i = py * this.width + px;
         if (this.terrain[i] === 2 || this.terrain[i] === material) continue;
         this.terrain[i] = material;
         changed++;
       }
     }
-    if (changed) this.revision++;
+    if (changed) { this.revision++; this.markDirty(Math.floor(x), Math.floor(y), Math.ceil(width) + 1, Math.ceil(height) + 1); }
     return changed;
   }
 
@@ -53,6 +72,7 @@ export class Game {
     if (!Number.isInteger(rate) || rate < 1 || rate > 10) return;
     this.#releaseInterval = 85 - rate * 8;
     this.#spawnIn = Math.min(this.#spawnIn, this.#releaseInterval);
+    this.inputs.push([this.tick, 'rate', rate]);
   }
 
   assign(id, skill) {
@@ -87,6 +107,7 @@ export class Game {
       w.steps = 0;
     }
     this.skills[skill]--;
+    this.inputs.push([this.tick, 'assign', id, skill]);
     this.events.push({ type: 'assign', id, skill, x: w.x, y: w.y });
     return true;
   }
@@ -94,6 +115,7 @@ export class Game {
   nuke() {
     if (this.status !== 'running' || this.nuking) return;
     this.nuking = true;
+    this.inputs.push([this.tick, 'nuke']);
     this.lemmings.filter(w => w.alive).forEach((w, i) => { w.bomb = Math.min(w.bomb || Infinity, 30 + i * 5); });
   }
 
@@ -127,7 +149,8 @@ export class Game {
       this.#spawnIn = this.#releaseInterval;
     }
     for (const w of this.lemmings) if (w.alive) this.move(w);
-    const alive = this.lemmings.some(w => w.alive);
+    // Stoppers alone cannot get home without a Walker, so they do not hold the level open.
+    const alive = this.lemmings.some(w => w.alive && (w.state !== 'blocker' || w.bomb || this.skills.walker > 0));
     if ((!alive && (this.released === this.level.total || this.nuking)) || this.tick >= this.level.time * TICK_RATE) {
       for (const w of this.lemmings) if (w.alive) this.finish(w);
       this.status = this.saved >= this.level.need ? 'won' : 'lost';
@@ -150,7 +173,7 @@ export class Game {
   move(w) {
     if (w.bomb && --w.bomb === 0) { this.explode(w); return; }
     if (w.shield) w.shield--;
-    if (w.x < 3 || w.x >= WIDTH - 3 || w.y >= HEIGHT ||
+    if (w.x < 3 || w.x >= this.width - 3 || w.y >= this.height ||
         (!w.shield && (this.level.hazards || []).some(h => this.hazardActive(h) && w.x >= h[0] && w.x < h[0] + h[2] && w.y >= h[1] && w.y < h[1] + h[3]))) {
       this.finish(w); return;
     }
@@ -171,7 +194,7 @@ export class Game {
 
     (this.level.gates || []).forEach((gate, i) => {
       if (!this.openGates.has(i) && Math.abs(w.x - gate.switch[0]) < 10 && Math.abs(w.y - gate.switch[1]) < 12) {
-        this.openGates.add(i); this.revision++;
+        this.openGates.add(i); this.revision++; this.markDirty(...gate.rect);
         this.events.push({ type: 'switch', x: gate.switch[0], y: gate.switch[1] });
       }
     });
@@ -247,6 +270,8 @@ export class Game {
       const rise = w.state === 'builder' ? 2 : 0;
       const front = w.x + w.dir * 7;
       if (this.at(front, w.y - 5) || this.at(w.x + w.dir * 4, w.y - 18)) {
+        // Close the slot between the last step and the wall so nobody falls into it.
+        this.paint(w.dir > 0 ? w.x : w.x - 7, w.y, 8, 2, 3);
         w.state = 'walk'; w.dir *= -1; return;
       }
       this.paint(w.dir > 0 ? w.x - 2 : w.x - 7, w.y - rise, 10, 2, 3);

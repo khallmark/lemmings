@@ -204,7 +204,7 @@ test('Vertical saws collide at their current position, with an exclusive bottom 
 });
 
 test('A Shield expires even while a blocker waits in a saw route', () => {
-  const g = world({ skills: { shield: 1, blocker: 1 } });
+  const g = world({ skills: { shield: 1, blocker: 1, walker: 1 } });
   g.assign(0, 'shield'); g.assign(0, 'blocker');
   g.level.patrols = [{ from: [90, 275], to: [100, 275], size: [40, 30], period: 60 }];
   ticks(g, 179); assert.equal(g.dead, 0);

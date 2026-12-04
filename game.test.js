@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Game } from './engine.js';
-import { LEVELS, UNDERBOUGH } from './levels.js';
-import { driveDemo, routes } from './demo.js';
+import { LEVELS, SKILLS, CHAPTERS, INTRODUCTIONS } from './levels.js';
+import { ROUTES } from './routes.js';
+import { Playback, Records, layoutHash, playable, score } from './replay.js';
 
 function run(game, act = () => {}) {
   game.start();
@@ -13,141 +14,113 @@ function run(game, act = () => {}) {
   return game;
 }
 
-// Play every authored level through its public simulation API. These are legal
-// player inputs, never teleports, terrain edits, or changes to the rescue count.
-const solutions = [
-  g => { const w = g.lemmings[0]; if (w?.state === 'walk' && w.x >= 410 && w.x < 420 && g.skills.basher === 5) g.assign(w.id, 'basher'); },
-  g => { const w = g.lemmings[0]; if (w?.state === 'walk' && w.x === 404 && g.skills.builder === 6) g.assign(w.id, 'builder'); },
-  g => { for (const w of g.lemmings) if (w.alive && !w.floater) g.assign(w.id, 'floater'); },
-  g => { for (const w of g.lemmings) if (w.alive && !w.climber) g.assign(w.id, 'climber'); },
-  g => { const w = g.lemmings[0]; if (w?.state === 'walk' && w.x === 160 && g.skills.digger === 5) g.assign(w.id, 'digger'); },
-  g => { const w = g.lemmings[0]; if (w?.state === 'walk' && w.x === 160 && g.skills.miner === 6) g.assign(w.id, 'miner'); },
-  g => {
-    const w = g.lemmings[0];
-    if (w?.state === 'walk' && w.x === 495 && g.skills.blocker === 3) g.assign(w.id, 'blocker');
-    if (g.saved === 9) g.nuke();
-  },
-  g => {
-    for (const w of g.lemmings) {
-      if (!w.alive) continue;
-      if (w.x > 500 && !w.climber) g.assign(w.id, 'climber');
-      if (w.id === 0 && w.state === 'walk' && w.x === 250 && g.skills.basher === 5) g.assign(w.id, 'basher');
-      if (w.state === 'walk' && w.dir === 1 && w.x === 414 && g.skills.builder === 8) g.assign(w.id, 'builder');
-    }
-  },
-  g => { const w = g.lemmings[0]; if (w?.state === 'walk' && w.x === 346 && g.skills.platformer === 8) g.assign(w.id, 'platformer'); },
-  g => { for (const w of g.lemmings) if (w.alive && !w.swimmer) g.assign(w.id, 'swimmer'); },
-  g => { for (const w of g.lemmings) if (w.alive && w.state === 'walk' && w.x === 345) g.assign(w.id, 'jumper'); },
-  g => { for (const w of g.lemmings) if (w.alive && w.x === 330 && !w.shield) g.assign(w.id, 'shield'); },
-  g => { const w = g.lemmings[0]; if (w?.state === 'walk' && w.x === 290 && g.skills.basher === 3) g.assign(w.id, 'basher'); },
-  g => { const w = g.lemmings[0]; if (w?.state === 'walk' && w.x === 240 && g.skills.basher === 3) g.assign(w.id, 'basher'); },
-  g => { for (const w of g.lemmings) if (w.alive && !w.floater) g.assign(w.id, 'floater'); },
-  g => { for (const w of g.lemmings) if (w.alive) { if (!w.runner) g.assign(w.id, 'runner'); if (w.x >= 325 && w.x <= 330 && !w.shield) g.assign(w.id, 'shield'); } },
-  g => { for (const w of g.lemmings) if (w.alive && w.x === 330 && w.dir === -1) g.assign(w.id, 'turner'); },
-  g => {
-    const w = g.lemmings[0];
-    if (w?.state === 'walk' && w.x === 495 && g.skills.blocker) g.assign(0, 'blocker');
-    if (w?.state === 'blocker' && g.lemmings[9]?.dir === 1) { g.assign(0, 'walker'); g.assign(0, 'turner'); }
-  },
-  g => { const w = g.lemmings[0]; if (w?.state === 'walk' && [346, 586].includes(w.x)) g.assign(0, 'platformer'); },
-  g => { const w = g.lemmings[0]; if (w?.state === 'walk' && w.x === 160 && g.skills.digger === 2) g.assign(0, 'digger'); },
-  g => { for (const w of g.lemmings) if (w.alive) { if (!w.swimmer) g.assign(w.id, 'swimmer'); if (w.id === 0 && w.x === 160 && w.state === 'walk' && g.skills.miner === 3) g.assign(0, 'miner'); } },
-  g => { for (const w of g.lemmings) if (w.alive && !w.climber) g.assign(w.id, 'climber'); },
-  g => { for (const w of g.lemmings) if (w.alive) { if (!w.floater) g.assign(w.id, 'floater'); if (w.id === 0 && w.x === 260 && w.state === 'walk' && g.skills.digger === 2) g.assign(0, 'digger'); } },
-  g => { for (const w of g.lemmings) if (w.alive) {
-    if (!w.swimmer) g.assign(w.id, 'swimmer');
-    if (w.id === 0 && w.state === 'walk' && w.x === 210 && g.skills.basher === 3) g.assign(0, 'basher');
-    if (w.id === 0 && w.state === 'walk' && w.x === 314 && g.skills.builder === 3) g.assign(0, 'builder');
-    if (w.x === 680 && !w.shield) g.assign(w.id, 'shield');
-  } },
-  g => { const w = g.lemmings.find(w => w.alive && w.state === 'walk' && w.x === 510); if (w && g.skills.basher === 2) g.assign(w.id, 'basher'); },
-  g => { for (const w of g.lemmings) if (w.alive) { if (!w.floater) g.assign(w.id, 'floater'); if (!w.swimmer) g.assign(w.id, 'swimmer'); } },
-  g => { for (const w of g.lemmings) if (w.alive) { if (!w.runner) g.assign(w.id, 'runner'); if (w.x >= 520 && w.x <= 524 && !w.shield) g.assign(w.id, 'shield'); } },
-  g => { for (const w of g.lemmings) if (w.alive && w.state === 'fall' && w.x >= 360 && w.x < 375 && w.y >= 312) g.assign(w.id, 'stoner'); },
-  g => { for (const w of g.lemmings) if (w.alive && !w.runner) g.assign(w.id, 'runner'); },
-  g => {
-    const w = g.lemmings[0];
-    if (w?.state === 'walk' && w.x === 346 && g.skills.platformer === 2) g.assign(0, 'platformer');
-    if (w?.state === 'walk' && w.x === 590 && g.skills.basher === 2) g.assign(0, 'basher');
-  },
-  g => { for (const w of g.lemmings) if (w.alive && !w.runner) g.assign(w.id, 'runner'); },
-  g => {
-    for (const w of g.lemmings) if (w.alive) {
-      if (!w.runner) g.assign(w.id, 'runner');
-      if (w.state === 'walk' && w.x === 430 && g.skills.basher === 2) g.assign(w.id, 'basher');
-      if (w.x >= 710 && w.x <= 720 && !w.shield) g.assign(w.id, 'shield');
-    }
-  },
-  g => { for (const w of g.lemmings) if (w.alive && w.x === 300 && !w.shield) g.assign(w.id, 'shield'); },
-  g => {
-    const w = g.lemmings[0];
-    if (w?.state === 'walk' && w.x === 300 && g.skills.builder === 2) g.assign(0, 'builder');
-    if (w?.state === 'walk' && w.x === 396 && w.y === 268 && g.skills.platformer === 2) g.assign(0, 'platformer');
-  },
-  g => { for (const w of g.lemmings) if (w.alive) { if (!w.swimmer) g.assign(w.id, 'swimmer'); if (w.x === 560 && !w.shield) g.assign(w.id, 'shield'); } },
-  g => {
-    const first = g.lemmings[0];
-    if (first?.state === 'walk' && first.x === 386 && g.skills.platformer === 2) g.assign(0, 'platformer');
-    for (const w of g.lemmings) if (w.alive) {
-      if (w.x >= 500 && !w.runner) g.assign(w.id, 'runner');
-      if (w.x >= 550 && w.x <= 554 && !w.shield) g.assign(w.id, 'shield');
-    }
-  },
-];
+const play = (level, inputs) => { const playback = new Playback(inputs); return run(new Game(level), g => playback.drive(g)); };
+const unlockedBefore = index => new Set(LEVELS.slice(0, index + 1)
+  .filter(level => level.introduces.type === 'skill').map(level => level.introduces.id));
 
+// Every documented route is real player input, recorded from the engine. It must
+// win with the inventory the level ships, and replay to the same result.
 for (const [index, level] of LEVELS.entries()) {
-  test(`level ${index + 1}: ${level.name} is solvable within its skill budget`, () => {
-    const game = run(new Game(level), solutions[index]);
-    assert.equal(game.status, 'won', `${game.saved}/${level.need} rescued, ${game.dead} lost`);
-    assert.ok(game.saved >= level.need);
-    assert.equal(game.released, game.saved + game.dead);
-    for (const count of Object.values(game.skills)) assert.ok(count >= 0);
-    const end = [game.tick, game.saved, game.dead];
-    game.update();
-    assert.deepEqual([game.tick, game.saved, game.dead], end, 'finished games must not advance');
-  });
+  for (const route of ROUTES[level.id]) {
+    test(`level ${index + 1} ${level.name}: “${route.name}” wins`, () => {
+      const game = play(level, route.inputs);
+      assert.equal(game.status, 'won', `${game.saved}/${level.need} rescued`);
+      assert.equal(game.saved, route.saved);
+      assert.deepEqual(game.inputs, route.inputs, 'every recorded input is accepted again');
+    });
+  }
 }
 
-test('doing nothing fails the first puzzle; a wall is not a passable decoration', () => {
-  const game = run(new Game(LEVELS[0]));
-  assert.equal(game.status, 'lost');
-  assert.equal(game.saved, 0);
+test('doing nothing loses every level', () => {
+  for (const level of LEVELS) assert.equal(run(new Game(level)).status, 'lost', level.name);
 });
 
-test('encore puzzles require player intervention, not just waiting', () => {
-  for (const level of LEVELS.slice(24)) assert.equal(run(new Game(level)).status, 'lost', level.name);
+test('each level introduces one new thing, with briefing copy, in skill order', () => {
+  const seen = new Set();
+  for (const level of LEVELS) {
+    const key = `${level.introduces.type}:${level.introduces.id}`;
+    assert.ok(!seen.has(key), `${level.name} repeats ${key}`);
+    seen.add(key);
+    assert.ok(INTRODUCTIONS[key], `${key} needs briefing copy`);
+  }
+  const order = LEVELS.filter(l => l.introduces.type === 'skill').map(l => l.introduces.id);
+  assert.deepEqual(order, SKILLS.slice(0, order.length).map(s => s.id), 'the tray order is the order skills arrive');
+  assert.equal(new Set(LEVELS.map(l => l.id)).size, LEVELS.length, 'level ids are unique');
 });
 
-test('the demo tours both campaigns, collects every crystal and leaves only the three sacrifice routes short of perfect', () => {
-  const losses = { 'Wrong way, little friends': 1, 'A little sacrifice': 2, 'The Hollow Bell': 2 };
-  for (const level of [...LEVELS, ...UNDERBOUGH]) {
-    const game = run(new Game(level), driveDemo);
-    assert.equal(game.status, 'won', level.name);
-    assert.equal(game.saved, level.total - (losses[level.name] || 0), level.name);
-    assert.equal(game.crystals.size, level.crystals?.length || 0, level.name);
-    const assignments = [...routes[level.name].values()].flat().length;
-    assert.equal(game.events.filter(event => event.type === 'assign').length, assignments, `${level.name}: every input accepted`);
+test('inventories are just enough and every unlocked skill has a job', () => {
+  for (const [index, level] of LEVELS.entries()) {
+    const chapter = CHAPTERS.find(c => c.number === level.chapter);
+    const unlocked = unlockedBefore(index);
+    assert.deepEqual(new Set(Object.keys(level.skills)), unlocked, `${level.name} offers exactly the unlocked skills`);
+    const runs = ROUTES[level.id].map(route => play(level, route.inputs));
+    for (const id of unlocked) {
+      const most = Math.max(...runs.map(g => level.skills[id] - g.skills[id]));
+      assert.ok(most > 0, `${level.name}: no documented route uses ${id}`);
+      assert.equal(level.skills[id], most + chapter.skillMargin, `${level.name}: ${id} inventory`);
+    }
+    const best = Math.max(...runs.map(g => g.saved));
+    assert.equal(level.need, Math.round(best * chapter.rescueShare), `${level.name}: rescue target`);
   }
 });
 
-for (const level of UNDERBOUGH) {
-  const moves = routes[level.name];
-  test(`${level.name}: the relay wins, but dropping any one job from this route misses quota`, () => {
-    for (const omit of [null, ...Object.keys(level.skills)]) {
-      const g = run(new Game(level), game => {
-        for (const [id, skill] of moves.get(game.tick) || []) {
-          if (skill !== omit) game.assign(id, skill);
-        }
-      });
-      if (omit) assert.equal(g.status, 'lost', `reference route still works without ${omit}`);
-      else {
-        assert.equal(g.status, 'won');
-        assert.equal(g.saved, level.need);
-        assert.equal(g.openGates.size, level.gates.length);
+test('routes move the crowd through height as well as across', () => {
+  for (const level of LEVELS) for (const route of ROUTES[level.id]) {
+    const game = new Game(level), playback = new Playback(route.inputs);
+    const top = new Map(), bottom = new Map();
+    run(game, g => {
+      playback.drive(g);
+      for (const w of g.lemmings) if (w.alive && w.state !== 'fall') {
+        top.set(w.id, Math.min(top.get(w.id) ?? Infinity, w.y));
+        bottom.set(w.id, Math.max(bottom.get(w.id) ?? -Infinity, w.y));
       }
-    }
-  });
-}
+    });
+    const climbed = Math.max(...[...top.keys()].map(id => bottom.get(id) - top.get(id)));
+    assert.ok(climbed >= 60, `${level.name} / ${route.name}: only ${climbed} px of height`);
+  }
+});
+
+test('a replay reproduces the run exactly and scores rank rescues first', () => {
+  const level = LEVELS.at(-1);
+  const [floaters, cascade] = ROUTES[level.id];
+  const first = play(level, cascade.inputs);
+  const again = play(level, first.inputs);
+  assert.deepEqual([again.saved, again.dead, again.tick], [first.saved, first.dead, first.tick]);
+  const fewer = play(level, floaters.inputs);
+  assert.ok(score(first) > score(fewer), 'one more gnome outranks unused skills and time');
+});
+
+test('records keep a top five of wins, the last five attempts, and mark changed layouts', () => {
+  const storage = new Map();
+  const local = { getItem: k => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, v) };
+  const records = new Records(local);
+  const level = LEVELS[0], [slow, fast] = ROUTES[level.id];
+  assert.equal(records.add(run(new Game(level))).rank, 0, 'losses are kept but never ranked');
+  const ranks = [];
+  for (let i = 0; i < 3; i++) for (const route of [slow, fast]) ranks.push(records.add(play(level, route.inputs), i * 10 + ranks.length).rank);
+  const saved = new Records(local).level(level.id);
+  assert.equal(saved.recent.length, 5);
+  assert.equal(saved.scores.length, 5);
+  assert.ok(saved.scores.every((s, i) => !i || saved.scores[i - 1].score >= s.score));
+  assert.ok(playable(level, saved.scores[0]));
+  assert.ok(!playable({ ...level, exit: [level.exit[0] + 1, level.exit[1]] }, saved.scores[0]), 'moved terrain makes old replays stale');
+  assert.equal(layoutHash({ ...level, hint: 'reworded' }), layoutHash(level), 'rewording a hint keeps replays');
+  const replayed = play(level, saved.scores[0].inputs);
+  assert.equal(score(replayed), saved.scores[0].score);
+});
+
+test('a full storage quota drops old attempts instead of losing the new record', () => {
+  let limit = Infinity;
+  const storage = new Map();
+  const local = { getItem: k => storage.get(k) ?? null, setItem: (k, v) => { if (v.length > limit) throw new Error('quota'); storage.set(k, v); } };
+  const records = new Records(local), level = LEVELS[0];
+  for (let i = 0; i < 4; i++) records.add(run(new Game(level)), i);
+  limit = storage.get('gnomes-v2-records').length;
+  records.add(play(level, ROUTES[level.id][0].inputs), 10);
+  const saved = new Records(local).level(level.id);
+  assert.equal(saved.scores.length, 1, 'the winning run is kept');
+  assert.ok(saved.recent.length < 5);
+});
 
 function fixture(overrides = {}) {
   return new Game({ total: 1, need: 1, time: 30, spawn: [100, 250], exit: [800, 300],
@@ -225,11 +198,14 @@ test('nuke stops new releases, ends the attempt, and also works before the first
 });
 
 test('the timer ends blocked attempts and a new game restores terrain and skills', () => {
-  const game = fixture({ time: 2 });
+  const game = fixture({ time: 2, skills: { blocker: 2, walker: 1 } });
   run(game, g => { if (g.lemmings[0]?.state === 'walk') g.assign(0, 'blocker'); });
   assert.equal(game.tick, 60);
   assert.equal(game.status, 'lost');
   assert.equal(game.dead, 1);
+  const stuck = run(fixture({ time: 2, skills: { blocker: 1 } }), g => { if (g.lemmings[0]?.state === 'walk') g.assign(0, 'blocker'); });
+  assert.ok(stuck.tick < 60, 'a Stopper nobody can free does not hold the level open');
+  assert.equal(stuck.status, 'lost');
   const fresh = fixture({ time: 2 });
   assert.equal(fresh.skills.blocker, 2);
   assert.equal(fresh.tick, 0);
