@@ -71,17 +71,17 @@ function chooseSkill(id) {
   updateUI();
 }
 
-// One world pixel is drawn at this many CSS pixels; a 960-wide level fills the field.
-const base = () => Math.max(stage.clientWidth, 720) / 960;
+// One world pixel is drawn at this many CSS pixels. The whole level fits the
+// window when it can; on small screens it stays readable and scrolls instead.
+const base = () => Math.min(3, Math.max(0.75, Math.min(stage.clientWidth / game.width, stage.clientHeight / game.height)));
 const scale = () => base() * zoom;
 
 function layout() {
   const s = scale();
   canvas.style.width = `${game.width * s}px`;
   canvas.style.height = `${game.height * s}px`;
-  viewport.style.height = `${Math.min(game.height * s, 440 * base())}px`;
   minimap.width = Math.round(game.width / 4); minimap.height = Math.round(game.height / 4);
-  mapBar.hidden = game.width * s <= stage.clientWidth + 1 && game.height * s <= 440 * base() + 1;
+  mapBar.hidden = game.width * s <= stage.clientWidth + 1 && game.height * s <= stage.clientHeight + 1;
 }
 
 function centerOn(x, y) {
@@ -413,9 +413,15 @@ $('fullscreen').onclick = async () => {
 document.addEventListener('fullscreenchange', () => {
   $('fullscreen').setAttribute('aria-pressed', String(!!document.fullscreenElement));
   $('fullscreen').textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen ⛶';
-  pointer = null; layout();
+  pointer = null;
 });
-addEventListener('resize', () => layout());
+// Keep the same spot in the middle of the view when the window changes size.
+new ResizeObserver(() => {
+  if (!game) return;
+  const s = parseFloat(canvas.style.width) / game.width || scale();
+  const x = (viewport.scrollLeft + viewport.clientWidth / 2) / s, y = (viewport.scrollTop + viewport.clientHeight / 2) / s;
+  layout(); centerOn(x, y);
+}).observe(stage);
 $('follow').onclick = () => {
   following = following === null ? (game.lemmings.find(w => w.id === keyboardTarget && w.alive) || game.lemmings.find(w => w.alive))?.id ?? null : null;
   pointer = null; updateUI();

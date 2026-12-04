@@ -13,6 +13,10 @@
   <main class="app">
     <header class="masthead">
       <a href="./" class="brand" aria-label="Gnomes home"><span class="brand-sprite" aria-hidden="true"></span>Gnomes<span class="edition">small hats. clever plans.</span></a>
+  <section class="level-heading" aria-labelledby="level-title">
+      <div><p id="level-meta">Level 01 · Mosslight hollow</p><h1 id="level-title">The Way Is Down</h1></div>
+      <div class="mission"><span class="mission-dot"></span><div>Bring them home<strong id="goal">Save 6 of 10 gnomes</strong></div></div>
+    </section>
       <nav aria-label="Game menu">
         <button id="levels-button">Level select <span aria-hidden="true">▦</span></button>
         <button id="help-button">How to play <span aria-hidden="true">?</span></button>
@@ -20,10 +24,7 @@
       </nav>
     </header>
 
-    <section class="level-heading" aria-labelledby="level-title">
-      <div><p id="level-meta">Level 01 · Mosslight hollow</p><h1 id="level-title">The Way Is Down</h1></div>
-      <div class="mission"><span class="mission-dot"></span><div>Bring them home<strong id="goal">Save 6 of 10 gnomes</strong></div></div>
-    </section>
+
 
     <section class="game-shell" aria-label="Gnomes game">
       <div class="tour-bar" id="tour" hidden>
@@ -45,6 +46,7 @@
       </div>
       <div class="stage">
         <div class="viewport" id="viewport"><canvas id="world" width="960" height="440" tabindex="0" aria-label="Game field. Arrow keys select a gnome, Enter assigns. 1 through 8 select the first eight skills, Shift plus 1 through 8 the rest. W A S D scroll. Space pauses."></canvas></div>
+        <div class="map-bar" title="Scroll with W A S D, the mouse wheel, the field’s edges, or by dragging this map."><canvas id="minimap" aria-label="Level map. Click or drag to scroll the field."></canvas></div>
         <div id="pause-label" hidden>Paused <span>Take your time. You can still assign skills.</span></div>
         <div id="briefing" class="briefing">
           <div class="briefing-card">
@@ -62,19 +64,18 @@
           </div>
         </div>
       </div>
-      <div class="map-bar"><canvas id="minimap" aria-label="Level map. Click or drag to scroll the field."></canvas><span id="map-hint">Scroll with W A S D, the field’s edges, or by dragging this map.</span></div>
       <div class="skill-tray" id="skills" aria-label="Assign a skill"></div>
       <div class="transport">
         <div class="playback"><button id="pause" title="Pause or resume (Space)">Ⅱ <span>Pause</span></button><button id="speed" aria-pressed="false" title="Cycle normal, fast, and half speed (F)">▶▶ <span>1×</span></button><button id="restart" title="Restart level (R)">↻ <span>Restart</span></button></div>
         <label class="release">Release rate <input id="release" type="range" min="1" max="10" value="5"><output id="release-value">5</output></label>
-        <button id="nuke" class="danger" title="End this attempt by exploding remaining gnomes">✹ <span>Nuke</span></button>
-      </div>
-      <div class="field-tools"><button id="step" title="Advance one simulation tick (.)">Step ▷|</button>
+        <div class="tools"><button id="step" title="Advance one simulation tick (.)">Step ▷|</button>
         <select id="direction" aria-label="Target direction"><option value="0">Target: either direction</option><option value="-1">Target: walking left ←</option><option value="1">Target: walking right →</option></select>
         <button id="zoom" aria-pressed="false">Zoom in</button>
         <button id="follow" aria-pressed="false" title="Follow the keyboard-selected gnome, or the first survivor">Follow gnome</button>
         <button id="fullscreen" aria-pressed="false">Full screen ⛶</button>
         <button id="share">Copy level link</button>
+      </div>
+        <button id="nuke" class="danger" title="End this attempt by exploding remaining gnomes">✹ <span>Nuke</span></button>
       </div>
       <div class="field-tools" aria-label="Expedition status"><span id="crowd-status"></span><span id="crystals"></span><span id="target-status">Point at a gnome to inspect it.</span></div>
     </section>
