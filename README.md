@@ -11,8 +11,9 @@ the game. No build step, backend, or JavaScript dependencies required.
 
 The campaign is being rebuilt chapter by chapter from the game bible. Chapter 1,
 *Mosslight Hollow*, is playable: eight levels introducing the Burrower, Smasher,
-steel, Stacker, Stopper, Walker, water, and Drifter. Each level has at least two
-documented solutions that use different skills.
+steel, Stacker, Stopper, Walker, water, and Drifter. Chapter 2 has begun with
+wind and the Scaler. Each level has at least two documented solutions that use
+different skills.
 
 ## Play the game
 
@@ -32,8 +33,17 @@ ES modules require HTTP; opening `index.html` as a local file will not work.
   by resting the pointer near an edge of the field, or by dragging the map.
 - **Space:** pause. **F:** change speed. **Period:** step one tick. **R:** restart.
   **H:** help. **L:** level select. Arrow keys select a gnome; Enter assigns.
+- Every job is slower than walking: a Stacker lays stairs at a third of walking
+  speed, a Smasher tunnels at a quarter. The crowd catches up with whoever is
+  working and walks off an unfinished stair, so hold them back with a Stopper or
+  start where an early arrival is safe. Each skill's pace is in its tooltip and
+  in the help sheet.
+- A Stopper faces the crowd it holds. Give it a Burrower to free it: it digs
+  itself out, or steps off if it stands on steel, and follows the crowd.
 - Inventories are just enough. Early chapters leave room to experiment; later
   chapters will leave none.
+- Every level can be finished without losing anyone. Its documented solutions
+  each cost the same number of skills, though some save more gnomes than others.
 
 ## Replays and high scores
 

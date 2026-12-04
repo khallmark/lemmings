@@ -8,9 +8,8 @@ const once = (g, skill, count, test) => {
 
 export const policies = {
   'way-is-down': [
-    g => once(g, 'digger', 4, w => w.state === 'walk' && w.x === 300 && w.y === 140),
-    g => { once(g, 'digger', 4, w => w.state === 'walk' && w.x === 300 && w.y === 140);
-      once(g, 'digger', 3, w => w.state === 'walk' && w.x === 500 && w.y === 300); },
+    g => once(g, 'digger', 3, w => w.state === 'walk' && w.x === 300 && w.y === 140),
+    g => once(g, 'digger', 3, w => w.state === 'walk' && w.x === 600 && w.y === 140),
   ],
   'knock-knock': [
     g => { once(g, 'basher', 3, w => w.state === 'walk' && w.dir === 1 && w.x === 412 && w.y === 200);
@@ -20,65 +19,64 @@ export const policies = {
   ],
   'silver-seams': [
     g => { once(g, 'digger', 3, w => w.state === 'walk' && w.x === 545 && w.y === 150);
-      once(g, 'basher', 4, w => w.state === 'walk' && w.dir === 1 && w.x === 752 && w.y === 240); },
+      once(g, 'basher', 4, w => w.state === 'walk' && w.dir === 1 && w.y === 210);
+      once(g, 'basher', 3, w => w.state === 'walk' && w.dir === 1 && w.x === 752 && w.y === 240); },
     g => { once(g, 'digger', 3, w => w.state === 'walk' && w.x === 135 && w.y === 150);
       once(g, 'basher', 4, w => w.state === 'walk' && w.dir === 1 && w.x === 432 && w.y === 240);
       once(g, 'basher', 3, w => w.state === 'walk' && w.dir === 1 && w.x === 752 && w.y === 240); },
   ],
   'mind-the-gap': [
-    g => { once(g, 'builder', 5, w => w.state === 'walk' && w.dir === 1 && w.x === 392 && w.y === 290);
-      once(g, 'basher', 3, w => w.state === 'walk' && w.dir === 1 && w.x >= 472 && w.y < 280); },
-    g => { once(g, 'builder', 5, w => w.state === 'walk' && w.dir === 1 && w.x === 204 && w.y === 290);
-      once(g, 'builder', 4, w => w.state === 'walk' && w.dir === 1 && w.x >= 300 && w.y === 258);
-      once(g, 'builder', 3, w => w.state === 'walk' && w.dir === 1 && w.x >= 396 && w.y === 226);
-      once(g, 'digger', 3, w => w.state === 'walk' && w.x === 700 && w.y === 230); },
+    g => { once(g, 'builder', 3, w => w.state === 'walk' && w.dir === 1 && w.x === 250 && w.y === 290);
+      once(g, 'basher', 3, w => w.state === 'walk' && w.dir === 1 && w.x === 594 && w.y === 266); },
+    g => { once(g, 'digger', 3, w => w.state === 'walk' && w.x === 200 && w.y === 290);
+      once(g, 'builder', 3, w => w.state === 'walk' && w.dir === 1 && w.x === 576 && w.y === 380); },
   ],
   'hold-the-line': [
     g => { once(g, 'blocker', 3, w => w.state === 'walk' && w.x === 66 && w.y === 200);
-      once(g, 'builder', 5, w => w.state === 'walk' && w.dir === 1 && w.x === 514 && w.y === 200);
-      once(g, 'builder', 4, w => w.state === 'walk' && w.dir === 1 && w.x >= 600 && w.y === 168);
-      once(g, 'basher', 3, w => w.state === 'walk' && w.dir === 1 && w.x === 792 && w.y === 210);
-      once(g, 'digger', 3, w => w.state === 'walk' && w.x === 880 && w.y === 210); },
+      once(g, 'digger', 4, w => w.state === 'walk' && w.dir === 1 && w.x === 440 && w.y === 200);
+      if (g.released === g.level.total && g.lemmings.every(w => !w.alive || w.state === 'blocker' || w.y > 220)) once(g, 'digger', 3, w => w.state === 'blocker');
+      once(g, 'basher', 3, w => w.state === 'walk' && w.dir === 1 && w.x === 594 && w.y === 290); },
     g => { once(g, 'blocker', 3, w => w.state === 'walk' && w.x === 66 && w.y === 200);
-      once(g, 'builder', 5, w => w.state === 'walk' && w.dir === 1 && w.x === 514 && w.y === 200);
-      once(g, 'builder', 4, w => w.state === 'walk' && w.dir === 1 && w.x >= 600 && w.y === 168);
-      once(g, 'builder', 3, w => w.state === 'walk' && w.dir === 1 && w.x === 712 && w.y === 210);
-      once(g, 'digger', 3, w => w.state === 'walk' && w.x === 880 && w.y === 210); },
+      once(g, 'digger', 4, w => w.state === 'walk' && w.dir === 1 && w.x === 440 && w.y === 200);
+      if (g.released === g.level.total && g.lemmings.every(w => !w.alive || w.state === 'blocker' || w.y > 220)) once(g, 'digger', 3, w => w.state === 'blocker');
+      once(g, 'builder', 3, w => w.state === 'walk' && w.dir === 1 && w.x === 516 && w.y === 290); },
   ],
   'stop-digging': [
     g => { once(g, 'digger', 3, w => w.state === 'walk' && w.x === 248 && w.y === 140);
-      once(g, 'walker', 3, w => w.state === 'digger' && w.y >= 230); },
-    g => { once(g, 'blocker', 3, w => w.state === 'walk' && w.x === 66 && w.y === 140);
-      once(g, 'builder', 3, w => w.state === 'walk' && w.dir === 1 && w.x === 412 && w.y === 140);
-      once(g, 'basher', 3, w => w.state === 'walk' && w.dir === 1 && w.x === 692 && w.y === 150);
-      if (g.released === g.level.total && g.lemmings.every(w => !w.alive || w.state === 'blocker')) g.nuke(); },
+      once(g, 'walker', 3, w => w.state === 'digger' && w.y >= 230);
+      once(g, 'basher', 3, w => w.state === 'walk' && w.dir === 1 && w.x === 396 && w.y === 230); },
+    g => { once(g, 'builder', 3, w => w.state === 'walk' && w.dir === 1 && w.x === 412 && w.y === 140);
+      if (g.skills.builder === 2) once(g, 'blocker', 3, w => w.state === 'walk' && w.dir === 1 && w.x === 396 && w.y === 140);
+      if (g.skills.blocker === 2 && !g.lemmings.some(w => w.alive && w.state === 'builder')) once(g, 'walker', 3, w => w.state === 'blocker'); },
   ],
   moonpool: [
-    g => { once(g, 'blocker', 3, w => w.state === 'walk' && w.x === 100 && w.y === 260);
-      once(g, 'builder', 4, w => w.state === 'walk' && w.dir === 1 && w.x === 374 && w.y === 260);
-      once(g, 'builder', 3, w => w.state === 'walk' && w.dir === 1 && w.x === 554 && w.y === 240);
-      once(g, 'digger', 3, w => w.state === 'walk' && w.x === 800 && w.y === 270);
-      if (g.released === g.level.total && g.lemmings.every(w => !w.alive || w.state === 'blocker')) g.nuke(); },
-    g => { once(g, 'digger', 3, w => w.state === 'walk' && w.x === 150 && w.y === 260);
+    g => { once(g, 'builder', 3, w => w.state === 'walk' && w.dir === 1 && w.x === 374 && w.y === 260);
+      if (g.skills.builder === 2) once(g, 'blocker', 3, w => w.state === 'walk' && w.dir === 1 && w.x === 356 && w.y === 260);
+      if (g.skills.blocker === 2 && !g.lemmings.some(w => w.alive && w.state === 'builder')) once(g, 'walker', 3, w => w.state === 'blocker'); },
+    g => { once(g, 'digger', 3, w => w.state === 'walk' && w.dir === 1 && w.x === 300 && w.y === 260);
       once(g, 'walker', 3, w => w.state === 'digger' && w.y >= 358);
       if (g.skills.walker === 2) once(g, 'basher', 3, w => w.state === 'walk' && w.dir === 1 && w.y >= 356 && w.y <= 362); },
   ],
   'dandelion-descent': [
     g => { for (const w of g.lemmings) if (w.alive && w.id < 8 && !w.floater) g.assign(w.id, 'floater');
-      once(g, 'builder', 3, w => w.state === 'walk' && w.dir === 1 && w.x === 1154 && w.y === 390);
-      once(g, 'basher', 3, w => w.state === 'walk' && w.dir === 1 && w.x >= 1258 && w.x <= 1266 && w.y <= 390); },
-    g => { once(g, 'blocker', 3, w => w.state === 'walk' && w.x === 126 && w.y === 120);
-      once(g, 'digger', 4, w => w.state === 'walk' && w.dir === 1 && w.x === 450 && w.y === 120);
-      once(g, 'digger', 3, w => w.state === 'walk' && w.dir === -1 && w.x === 300 && w.y === 210);
-      once(g, 'builder', 3, w => w.state === 'walk' && w.dir === 1 && w.x === 1154 && w.y === 390);
-      once(g, 'basher', 3, w => w.state === 'walk' && w.dir === 1 && w.x >= 1258 && w.x <= 1266 && w.y <= 390);
+      once(g, 'builder', 3, w => w.state === 'walk' && w.dir === 1 && w.x === 696 && w.y === 400); },
+    g => { once(g, 'blocker', 3, w => w.state === 'walk' && w.dir === 1 && w.x === 490 && w.y === 100);
+      once(g, 'digger', 4, w => w.state === 'walk' && w.dir === -1 && w.x === 180 && w.y === 100);
+      once(g, 'walker', 5, w => w.state === 'digger' && w.y >= 181);
+      const inside = w => w.state === 'blocker' || (w.y >= 150 && w.x > 170 && w.x < 190);
+      if (g.released === g.level.total && g.lemmings.every(w => !w.alive || inside(w)))
+        once(g, 'digger', 3, w => w.state === 'walk' && w.y >= 181 && w.x > 170 && w.x < 190);
+      once(g, 'walker', 4, w => w.state === 'digger' && w.y >= 400);
+      if (g.skills.walker === 3) once(g, 'basher', 3, w => w.state === 'walk' && w.dir === 1 && w.y === 400 && w.x < 200);
+      once(g, 'builder', 3, w => w.state === 'walk' && w.dir === 1 && w.x === 696 && w.y === 400);
       const lookout = g.lemmings.find(w => w.alive && w.state === 'blocker');
-      if (lookout && g.released === g.level.total && g.lemmings.filter(w => w.alive).every(w => w === lookout || w.y >= 300)) {
+      if (lookout && g.skills.basher === 2 && g.lemmings.every(w => !w.alive || w === lookout || w.y >= 380)) {
         g.assign(lookout.id, 'walker'); g.assign(lookout.id, 'floater');
       } },
   ],
   'catch-the-breeze': [
-    g => { for (const w of g.lemmings) if (w.alive && !w.floater) g.assign(w.id, 'floater'); },
+    g => { for (const w of g.lemmings) if (w.alive && w.id < 7 && !w.floater) g.assign(w.id, 'floater');
+    },
     g => { once(g, 'digger', 3, w => w.state === 'walk' && w.x === 800 && w.y === 130);
       once(g, 'digger', 2, w => w.state === 'walk' && w.dir === -1 && w.x === 740 && w.y === 220);
       once(g, 'walker', 3, w => w.state === 'digger' && w.y >= 300);
@@ -89,14 +87,25 @@ export const policies = {
       if (g.lemmings.some(w => w.alive && w.x < 600)) once(g, 'walker', 2, w => w.state === 'blocker'); },
   ],
   'ironroot-ridge': [
-    g => { for (const w of g.lemmings) if (w.alive && w.id < 8) { if (!w.floater) g.assign(w.id, 'floater'); if (!w.climber) g.assign(w.id, 'climber'); } },
-    g => { once(g, 'blocker', 2, w => w.state === 'walk' && w.x === 254 && w.y === 90);
-      once(g, 'digger', 2, w => w.state === 'walk' && w.dir === -1 && w.x === 150 && w.y === 90);
-      once(g, 'walker', 2, w => w.state === 'digger' && w.y >= 150);
-      if (g.skills.walker === 1) once(g, 'basher', 3, w => w.state === 'walk' && w.dir === 1 && w.y >= 148 && w.y <= 156 && w.x < 170);
+    g => { once(g, 'blocker', 3, w => w.state === 'walk' && w.dir === 1 && w.x === 322 && w.y === 90);
+      once(g, 'digger', 2, w => w.state === 'walk' && w.dir === -1 && w.x === 140 && w.y === 90);
+      once(g, 'walker', 4, w => w.state === 'digger' && w.y >= 150);
+      if (g.skills.walker === 3) once(g, 'basher', 3, w => w.state === 'walk' && w.dir === 1 && w.y >= 148 && w.y <= 156 && w.x < 160);
+      for (const w of g.lemmings) if (w.alive && w.state === 'walk' && w.y === 220 && !w.climber && g.skills.climber > 1) g.assign(w.id, 'climber');
+      if (g.saved === 7 && !g.nuking) g.nuke(); },
+    g => { once(g, 'blocker', 3, w => w.state === 'walk' && w.dir === 1 && w.x === 322 && w.y === 90);
+      once(g, 'digger', 2, w => w.state === 'walk' && w.dir === -1 && w.x === 140 && w.y === 90);
+      once(g, 'walker', 4, w => w.state === 'digger' && w.y >= 150);
+      if (g.skills.walker === 3) once(g, 'basher', 3, w => w.state === 'walk' && w.dir === 1 && w.y >= 148 && w.y <= 156 && w.x < 160);
+      const lookout = g.lemmings.find(w => w.alive && w.state === 'blocker' && w.y === 90);
+      if (lookout && g.released === g.level.total && g.lemmings.every(w => !w.alive || w === lookout || w.y >= 200)) {
+        g.assign(lookout.id, 'walker'); g.assign(lookout.id, 'floater');
+      }
       once(g, 'builder', 3, w => w.state === 'walk' && w.dir === 1 && w.x === 316 && w.y === 220);
+      if (g.skills.builder === 2) once(g, 'blocker', 2, w => w.state === 'walk' && w.dir === 1 && w.x === 300 && w.y === 220);
       once(g, 'builder', 2, w => w.state === 'walk' && w.dir === 1 && w.x === 422 && w.y === 190);
-      once(g, 'basher', 2, w => w.state === 'walk' && w.dir === 1 && w.x === 692 && w.y === 220);
-      if (g.saved === 8 && !g.nuking) g.nuke(); },
+      if (g.skills.builder === 1 && g.skills.walker === 2 && !g.lemmings.some(w => w.alive && w.state === 'builder'))
+        once(g, 'walker', 2, w => w.state === 'blocker' && w.y === 220);
+      once(g, 'basher', 2, w => w.state === 'walk' && w.dir === 1 && w.x === 692 && w.y === 220); },
   ],
 };

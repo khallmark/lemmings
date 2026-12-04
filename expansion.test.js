@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Game } from './engine.js';
+import { Game, PACE } from './engine.js';
 
 function world(overrides = {}) {
   const game = new Game({ total: 1, need: 1, time: 60, spawn: [100, 295], exit: [800, 300],
@@ -81,7 +81,7 @@ test('Conveyors leave anchored jobs alone and never carry walkers through steel 
   for (const skill of ['blocker', 'builder']) {
     const games = [[], [[30, 300, 700, 1]]].map(conveyors => world({ conveyors, skills: { [skill]: 1 } }));
     const before = games.map(g => ({ x: g.lemmings[0].x, y: g.lemmings[0].y }));
-    games.forEach(g => { g.assign(0, skill); ticks(g, 24); });
+    games.forEach(g => { g.assign(0, skill); ticks(g, PACE.builder * 4); });
     assert.deepEqual(games.map((g, i) => [g.lemmings[0].x - before[i].x, g.lemmings[0].y - before[i].y]),
       skill === 'builder' ? [[24, -8], [24, -8]] : [[0, 0], [0, 0]]);
   }
@@ -99,7 +99,7 @@ test('Platformer crosses a gap without gaining altitude', () => {
   const g = world({ terrain: [[0, 300, 130, 140], [200, 300, 760, 140]], skills: { platformer: 1 } });
   const x = g.lemmings[0].x;
   assert.equal(g.assign(0, 'platformer'), true);
-  ticks(g, 96);
+  ticks(g, PACE.platformer * 16);
   assert.equal(g.lemmings[0].x, x + 96);
   assert.equal(g.lemmings[0].y, 300);
   assert.equal(g.at(165, 300), 3);

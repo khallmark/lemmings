@@ -187,7 +187,7 @@ function updateUI() {
     button.querySelector('.new').hidden = !(level.introduces.type === 'skill' && level.introduces.id === id);
     button.disabled = demo || !!watching || !count;
     button.setAttribute('aria-pressed', String(id === selected));
-    button.title = offered ? `${skill.name} (${button.dataset.key}) — ${skill.help}`
+    button.title = offered ? `${skill.name} (${button.dataset.key}) — ${skill.help} ${skill.pace}`
       : unlockedAt[id] > levelIndex ? `${skill.name} — unlocks in level ${unlockedAt[id] + 1}` : `${skill.name} — unlocks later in the campaign`;
     button.setAttribute('aria-label', `${skill.name}, ${offered ? `${count} remaining` : 'not unlocked yet'}`);
   }
@@ -271,9 +271,10 @@ function help() {
     crystals: 'Collect crystals by walking close to them. The counter shows how many unlock HOME.',
   };
   openModal('Small hats. Clever plans.', `<p class="dialog-copy">Gnomes walk on their own and turn at walls. Select a skill, then click a gnome. Falls over 100 pixels are fatal without a Drifter. Silver terrain is steel: nothing digs through it.</p>
+    <p class="dialog-copy">Every job is slower than walking, so the crowd catches up with whoever is working. Anyone who reaches an unfinished stair walks off its end. Hold them back with a Stopper, or start the job where an early arrival is safe.</p>
     <h3>In this expedition</h3><p class="dialog-copy">${game.level.hint}</p>
     ${Object.entries(mechanics).filter(([key]) => game.level[key]?.length).map(([, text]) => `<p class="dialog-copy">${text}</p>`).join('')}
-    <div class="guide">${SKILLS.filter(s => s.id in game.level.skills).map(s => { const i = SKILLS.indexOf(s); return `<div><strong>${i >= 8 ? 'Shift+' : ''}${i % 8 + 1} · ${s.name}</strong><p>${s.help}</p></div>`; }).join('')}</div>
+    <div class="guide">${SKILLS.filter(s => s.id in game.level.skills).map(s => { const i = SKILLS.indexOf(s); return `<div><strong>${i >= 8 ? 'Shift+' : ''}${i % 8 + 1} · ${s.name}</strong><p>${s.help}</p><p class="pace">${s.pace}</p></div>`; }).join('')}</div>
     <p class="dialog-copy" style="margin-top:22px"><b>Controls:</b> 1–8 select the first eight skills; Shift+1–8 the rest. W A S D, the mouse wheel, the edges of the field, or the map scroll big levels. Space pauses; F changes speed; period steps one tick; R restarts. Focus the field and use ←/→ to select a gnome, Enter to assign. Skills work while paused. Every attempt is saved as a replay under High scores &amp; replays.</p>`);
 }
 

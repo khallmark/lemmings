@@ -3,7 +3,23 @@ export const HEIGHT = 440;
 export const TICK_RATE = 30;
 export const SAFE_FALL = 100;
 // Bump when a rule change would make old replays play out differently.
-export const ENGINE_VERSION = 2;
+export const ENGINE_VERSION = 3;
+
+// Ticks per action for each job. A walker moves 1 px every tick (30 px/s), so
+// every job is slower than the crowd: anyone behind catches up with the gnome
+// doing it, and walks off an unfinished stair or into an unfinished tunnel.
+export const PACE = {
+  digger: 7,      // 3 px down per action: about 13 px/s
+  basher: 8,      // 2 px forward: 7.5 px/s, the slowest way through
+  builder: 18,    // one 6 px step: 10 px/s, so 16 steps take 9.6 s
+  miner: 10,      // 4 px forward and 2 down: 12 px/s
+  platformer: 10, // one 6 px plank: 18 px/s
+};
+// Movement in px per tick, as [moving ticks, out of ticks]. Runners go twice as fast.
+export const STRIDE = {
+  climb: [1, 3],  // 10 px/s, Runner 20
+  swim: [1, 2],   // 15 px/s, Runner 30
+};
 
 // Browser-independent, fixed-step simulation. Rendering never changes the world.
 export class Game {
@@ -101,7 +117,9 @@ export class Game {
       w.bomb = 90;
     } else {
       if (!['blocker', 'builder', 'platformer', 'basher', 'miner', 'digger'].includes(skill) ||
-          !this.at(w.x, w.y) || w.state === 'climb' || w.state === 'blocker' || w.state === skill) return false;
+          !this.at(w.x, w.y) || w.state === 'climb' || w.state === skill ||
+          // A Stopper only takes a Burrower: it digs itself out, and the crowd it held follows.
+          (w.state === 'blocker' && skill !== 'digger')) return false;
       w.state = skill;
       w.actionTick = 0;
       w.steps = 0;
@@ -213,8 +231,10 @@ export class Game {
     if (water) {
       if (!w.swimmer) { this.finish(w); return; }
       w.state = 'swim'; w.y = water[1]; w.fall = 0; w.vy = 0;
-      if (this.at(w.x + w.dir * 2, w.y - 8)) w.dir *= -1;
-      else w.x += w.dir;
+      for (let i = this.stride(w, 'swim'); i > 0; i--) {
+        if (this.at(w.x + w.dir * 2, w.y - 8)) w.dir *= -1;
+        else w.x += w.dir;
+      }
       return;
     }
     if (w.state === 'swim') w.state = 'walk';
@@ -238,10 +258,12 @@ export class Game {
     }
 
     if (w.state === 'climb') {
-      if (this.at(w.x, w.y - 18) || w.y < 20) { w.dir *= -1; w.state = 'fall'; w.fall = 0; return; }
-      if (!this.at(w.x + w.dir * 4, w.y - 1)) {
-        w.x += w.dir * 5; w.state = 'walk'; w.fall = 0;
-      } else w.y--;
+      for (let i = this.stride(w, 'climb'); i > 0 && w.state === 'climb'; i--) {
+        if (this.at(w.x, w.y - 18) || w.y < 20) { w.dir *= -1; w.state = 'fall'; w.fall = 0; return; }
+        if (!this.at(w.x + w.dir * 4, w.y - 1)) {
+          w.x += w.dir * 5; w.state = 'walk'; w.fall = 0;
+        } else w.y--;
+      }
       return;
     }
 
@@ -266,7 +288,7 @@ export class Game {
     if (w.state === 'blocker') return;
 
     if (w.state === 'builder' || w.state === 'platformer') {
-      if (++w.actionTick % 6) return;
+      if (++w.actionTick % PACE[w.state]) return;
       const rise = w.state === 'builder' ? 2 : 0;
       const front = w.x + w.dir * 7;
       if (this.at(front, w.y - 5) || this.at(w.x + w.dir * 4, w.y - 18)) {
@@ -281,7 +303,7 @@ export class Game {
     }
 
     if (w.state === 'basher' || w.state === 'miner' || w.state === 'digger') {
-      if (++w.actionTick % 4) return;
+      if (++w.actionTick % PACE[w.state]) return;
       const digging = w.state === 'digger', mining = w.state === 'miner';
       const x = digging ? w.x - 7 : w.dir > 0 ? w.x : w.x - 12;
       const y = digging ? w.y : w.y - 18;
@@ -302,15 +324,26 @@ export class Game {
     for (let step = 0; step < speed && w.state === 'walk' && this.at(w.x, w.y); step++) this.walk(w);
   }
 
+  // How many px a climbing or swimming gnome moves this tick.
+  stride(w, kind) {
+    const [moving, of] = STRIDE[kind];
+    const tick = w.strideTick = (w.strideTick || 0) + 1;
+    return (tick % of < moving ? 1 : 0) * (w.runner ? 2 : 1);
+  }
+
   walk(w) {
     if (this.lemmings.some(b => b !== w && b.alive && b.state === 'blocker' &&
-      Math.abs(b.y - w.y) < 16 && (b.x - w.x) * w.dir > 0 && Math.abs(b.x - w.x) < 11)) {
+      Math.abs(b.y - w.y) < 16 && (b.x - w.x) * w.dir > 0 && Math.abs(b.x - w.x) < 11 && (b.dir = -w.dir))) {
+      // A Stopper faces the crowd it turns, so once freed it follows them.
       w.dir *= -1;
     }
     const nx = w.x + w.dir;
     let step = 0;
     while (step <= 3 && this.at(nx + w.dir * 3, w.y - 1 - step)) step++;
-    const wall = step > 3 || this.at(nx + w.dir * 3, w.y - 9) || this.at(nx + w.dir * 3, w.y - 16);
+    // Built steps and planks never act as walls: a gnome under a stair walks on or climbs
+    // onto it at its foot, so nobody is trapped beneath one.
+    const head = y => { const m = this.at(nx + w.dir * 3, y); return m && m !== 3; };
+    const wall = (step > 3 && head(w.y - 4)) || head(w.y - 9) || head(w.y - 16);
     if (wall) {
       if (w.climber) w.state = 'climb'; else w.dir *= -1;
     } else {

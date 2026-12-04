@@ -64,6 +64,30 @@ test('inventories are just enough and every unlocked skill has a job', () => {
   }
 });
 
+test('every level can be solved without losing anyone, and every solution costs the same', () => {
+  for (const level of LEVELS) {
+    const runs = ROUTES[level.id].map(route => play(level, route.inputs));
+    // A loss is only allowed as a planned volunteer, such as a Boomer or a Stoner.
+    assert.equal(Math.max(...runs.map(g => g.saved)), level.total, `${level.name}: no route saves everyone`);
+    const costs = ROUTES[level.id].map(route => route.inputs.filter(input => input[1] === 'assign').length);
+    assert.equal(new Set(costs).size, 1, `${level.name}: routes use ${costs.join(' vs ')} skills`);
+  }
+});
+
+test('jobs are slower than walking, so the crowd catches up with a worker', () => {
+  // A Stacker on open ground is overtaken by the gnome released after it.
+  const level = { total: 2, need: 2, time: 60, spawn: [100, 270], exit: [900, 300], skills: { builder: 1 },
+    terrain: [[0, 300, 960, 40]] };
+  let builder, follower;
+  run(new Game(level), g => {
+    if (g.tick === 60) assert.ok(g.assign(0, 'builder'));
+    // While the stair is still growing, the second gnome has already passed its builder.
+    if (g.tick === 240) [builder, follower] = g.lemmings.map(w => ({ ...w }));
+  });
+  assert.equal(builder.state, 'builder');
+  assert.ok(follower.x > builder.x, `follower at ${follower.x} stayed behind the builder at ${builder.x}`);
+});
+
 test('routes move the crowd through height as well as across', () => {
   for (const level of LEVELS) for (const route of ROUTES[level.id]) {
     const game = new Game(level), playback = new Playback(route.inputs);
