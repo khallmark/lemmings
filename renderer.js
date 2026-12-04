@@ -1,4 +1,5 @@
 import { SAFE_FALL } from './engine.js';
+import { actor, stamp } from './gnome-art.js';
 
 const noise = (x, y) => ((Math.imul(x + 19, 374761393) ^ Math.imul(y + 37, 668265263)) >>> 0) % 101;
 const palettes = [
@@ -48,6 +49,8 @@ export class Renderer {
     this.ctx.imageSmoothingEnabled = false;
     this.revision = -1;
     this.particles = [];
+    this.acting = new WeakMap();
+    this.cameos = [];
     this.lastTick = game.tick;
     this.colors = palettes[index % palettes.length];
     const ctx = this.background.getContext('2d');
@@ -110,6 +113,11 @@ export class Renderer {
   effect(event) {
     if (this.reducedMotion.matches) return;
     if (event.x === undefined) return;
+    if (event.type === 'save' || (event.type === 'assign' && event.skill === 'stoner')) {
+      this.cameos.push({ ...event, pose: event.type === 'save' ? 'cheer' : 'stoner', start: this.lastTick });
+    }
+    if (event.type === 'lost') this.cameos.push({ ...event, pose: 'cap', start: this.lastTick });
+    if (event.type === 'boom') this.cameos.push({ ...event, pose: 'boot', start: this.lastTick });
     if (!['save', 'boom', 'lost', 'assign', 'portal', 'crystal'].includes(event.type)) return;
     const count = event.type === 'boom' ? 32 : 8;
     for (let i = 0; i < count; i++) this.particles.push({ x: event.x, y: event.y - 8,
@@ -135,6 +143,9 @@ export class Renderer {
     if (this.reducedMotion.matches) this.particles = [];
     for (const [x, y, width, height, direction] of game.level.wind || []) {
       c.fillStyle = '#a9d5ea18'; c.fillRect(x, y, width, height);
+      c.save(); c.translate(direction > 0 ? x + 20 : x + width - 20, y + height);
+      c.scale(Math.sign(direction), 1); c.rotate(Math.sin(time / 9) * .035);
+      stamp(c, 'windsock', 0, 0, 32); c.restore();
       c.fillStyle = '#dbf7ff'; c.strokeStyle = '#354661'; c.lineWidth = 2;
       c.font = '16px monospace'; c.textAlign = 'left';
       for (let py = y + 20; py < y + height; py += 38) {
@@ -178,12 +189,11 @@ export class Renderer {
       c.save(); c.strokeStyle = '#d88e80'; c.lineWidth = 1; c.setLineDash([3, 5]);
       c.beginPath(); c.moveTo(patrol.from[0] + width / 2, patrol.from[1] + height / 2);
       c.lineTo(patrol.to[0] + width / 2, patrol.to[1] + height / 2); c.stroke();
-      c.setLineDash([]); c.fillStyle = '#a83d4b'; c.fillRect(x, y, width, height);
+      c.setLineDash([]); c.fillStyle = '#a83d4b55'; c.fillRect(x, y, width, height);
       c.strokeStyle = '#ffbf9c'; c.strokeRect(x, y, width, height);
       c.translate(x + width / 2, y + height / 2); c.rotate(time / 7);
-      c.fillStyle = '#ffdcad';
-      for (let tooth = 0; tooth < 8; tooth++) { c.rotate(Math.PI / 4); c.fillRect(-2, -Math.min(width, height) / 2 + 2, 4, 8); }
-      c.fillStyle = '#4b3546'; c.fillRect(-3, -3, 6, 6); c.restore();
+      const diameter = Math.min(width, height);
+      stamp(c, 'saw', 0, diameter / 2, diameter); c.restore();
     }
     for (const hazard of game.level.hazards || []) {
       const [x, y, width, height, period] = hazard, active = game.hazardActive(hazard);
@@ -200,14 +210,14 @@ export class Renderer {
     this.entrance(game.level.spawn, game.released < game.level.total && !game.nuking);
     this.exit(game.level.exit, time, game.exitOpen);
     for (const [i, [x, y]] of (game.level.crystals || []).entries()) if (!game.crystals.has(i)) {
+      if (stamp(c, 'crystal', x, y + 8 + Math.sin(time / 12) * 2, 19)) continue;
       c.save(); c.translate(x, y + Math.sin(time / 12) * 2); c.rotate(Math.PI / 4);
       c.fillStyle = '#8df3df'; c.fillRect(-5, -5, 10, 10);
       c.fillStyle = '#e4fff3'; c.fillRect(-3, -3, 3, 3); c.restore();
     }
     for (const [x, y] of game.level.springs || []) {
-      c.fillStyle = '#f4cd7f'; c.fillRect(x - 9, y - 6, 18, 3);
-      c.fillStyle = '#a598bc'; c.fillRect(x - 5, y - 3, 10, 3);
-      c.font = '14px monospace'; c.textAlign = 'center'; c.fillText('↑', x, y - 13);
+      stamp(c, 'spring', x, y, 16 + Math.sin(time / 8));
+      c.fillStyle = '#f4cd7f'; c.font = '14px monospace'; c.textAlign = 'center'; c.fillText('↑', x, y - 19);
     }
     for (const [i, gate] of (game.level.gates || []).entries()) {
       const open = game.openGates.has(i), [x, y, width, height] = gate.rect, [sx, sy] = gate.switch;
@@ -226,6 +236,18 @@ export class Renderer {
       }
     }
     for (const w of game.lemmings) if (w.alive) this.lemming(w, time, w.id === hovered);
+    if (this.reducedMotion.matches) this.cameos.length = 0;
+    this.cameos = this.cameos.filter(p => time - p.start < 20);
+    for (const p of this.cameos) {
+      const t = Math.max(0, (time - p.start) / 20);
+      c.globalAlpha = Math.min(1, 3 * (1 - t));
+      if (p.pose === 'cap' || p.pose === 'boot') {
+        const sign = p.pose === 'boot' ? 1 : -1;
+        c.save(); c.translate(p.x + sign * t * 20, p.y - 16 - 23 * Math.sin(t * Math.PI));
+        c.rotate(sign * t * 4); stamp(c, p.pose, 0, 4, 12); c.restore();
+      } else stamp(c, p.pose, p.x, p.y - (p.pose === 'cheer' ? 15 * Math.sin(t * Math.PI) : 0), 34);
+    }
+    c.globalAlpha = 1;
     for (const p of this.particles) {
       c.globalAlpha = p.life / 30; c.fillStyle = p.color; c.fillRect(Math.round(p.x), Math.round(p.y), 3, 3);
       p.x += p.vx * elapsed; p.y += p.vy * elapsed + .05 * elapsed ** 2;
@@ -284,7 +306,10 @@ export class Renderer {
 
   lemming(w, time, selected) {
     const c = this.ctx, x = Math.round(w.x), y = Math.round(w.y);
-    const frame = Math.floor(time / 5) % 2, working = ['builder', 'platformer', 'basher', 'miner', 'digger'].includes(w.state);
+    const last = this.acting.get(w) || { state: w.state, dir: w.dir, landed: -100, turned: -100 };
+    if (w.state === 'walk' && ['fall', 'jump'].includes(last.state)) last.landed = time;
+    if (w.dir !== last.dir) last.turned = time;
+    last.state = w.state; last.dir = w.dir; this.acting.set(w, last);
     c.save(); c.translate(x, y); c.scale(w.dir, 1);
     if (w.runner && w.state === 'walk') {
       c.fillStyle = '#f7ce86';
@@ -300,50 +325,10 @@ export class Renderer {
       c.beginPath(); c.ellipse(0, -15, 15, 27, 0, 0, Math.PI * 2); c.stroke();
       c.fillStyle = c.strokeStyle; c.fillRect(-12, 7, 24 * w.shield / 180, 2);
     }
-    if (w.floater && w.state === 'fall' && w.fall > 20) {
-      c.fillStyle = '#dbb4da'; c.fillRect(-15, -37, 30, 5); c.fillRect(-11, -42, 22, 5); c.fillRect(-5, -45, 10, 3);
-      c.strokeStyle = '#e9d5e8'; c.beginPath(); c.moveTo(-14, -32); c.lineTo(0, -13); c.lineTo(14, -32); c.stroke();
-    }
-    const sprite = this.art['gnome.png'];
-    if (sprite) {
-      const stride = w.state === 'walk' || w.state === 'climb' ? Math.sin((time + w.id * 3) / (w.runner ? 1.6 : 2.5)) : 0;
-      const bob = Math.abs(stride) + (working ? frame : 0);
-      // The top 80 rows are the body; move each boot separately around its ankle.
-      for (const side of [0, 1]) {
-        const offset = side ? stride : -stride;
-        c.drawImage(sprite, side * 23, 80, side ? 24 : 23, 16,
-          -10 + side * 10 + offset * 1.8, -7 - Math.max(0, offset), 10.5, 7);
-      }
-      c.drawImage(sprite, 0, 0, 47, 81, -10, -40 - bob, 20.5, 34.5);
-      if (w.climber) { c.fillStyle = '#ffe79e'; c.fillRect(-5, -28 - bob, 6, 2); }
-      if (w.swimmer) { c.fillStyle = '#8fe6fa'; c.fillRect(4, -26 - bob, 4, 2); }
-      if (w.state === 'blocker') {
-        c.fillStyle = '#ebbc85'; c.fillRect(-13, -12, 6, 3); c.fillRect(7, -12, 6, 3);
-      }
-    } else {
-    c.fillStyle = w.climber ? '#efd27c' : '#e47463';
-    c.fillRect(-7, -20, 15, 4); c.fillRect(-5, -25, 11, 5);
-    c.fillRect(-3, -29, 7, 4); c.fillRect(-1, -33, 3, 4);
-    c.fillStyle = '#ffb995'; c.fillRect(-5, -20, 11, 1);
-    c.fillStyle = '#f3d3bd'; c.fillRect(-3, -16, 9, 7); c.fillRect(5, -12, 3, 2);
-    c.fillStyle = '#292335'; c.fillRect(3, -14, 2, 2);
-    if (w.swimmer) {
-      c.fillStyle = '#72e8f5'; c.fillRect(1, -15, 6, 3);
-      c.fillStyle = '#d6fcff'; c.fillRect(3, -15, 2, 2);
-    }
-    c.fillStyle = w.state === 'blocker' ? '#da9abb' : '#65b5a0'; c.fillRect(-5, -9, 10, 7);
-    c.fillStyle = '#fff1d5'; c.fillRect(-4, -12, 9, 5); c.fillRect(-2, -7, 5, 3); c.fillRect(0, -4, 2, 2);
-    c.fillStyle = '#f3d3bd';
-    if (w.state === 'blocker') { c.fillRect(-11, -9, 7, 3); c.fillRect(4, -9, 7, 3); }
-    else if (w.state === 'swim') { c.fillRect(3, -8 - frame * 4, 9, 3); }
-    else if (working || w.state === 'climb') { c.fillRect(4, -10 - frame * 3, 6, 3); }
-    else c.fillRect(frame ? -5 : 3, -7, 3, 4);
-    c.fillStyle = '#436c63'; c.fillRect(-4, -3, 3, 3); c.fillRect(1, -3, 3, 3);
-    c.fillStyle = '#be8e6f'; c.fillRect(frame ? -6 : -4, -1, 5, 2); c.fillRect(frame ? 2 : 1, -1, 5, 2);
-    }
-    if (working) {
-      c.fillStyle = '#d7bc83'; c.fillRect(7, -10, 2, 11);
-      c.fillStyle = '#cec8d9'; c.fillRect(4, -11, 9, 3);
+    const motion = !this.reducedMotion.matches;
+    if (!actor(c, w, time, motion, motion ? last.landed + 6 - time : 0, motion && time - last.turned < 5)) {
+      const base = this.art['gnome.png'];
+      if (base) c.drawImage(base, -10, -40, 20, 40);
     }
     if (w.state === 'builder' || w.state === 'platformer') {
       c.fillStyle = '#41374f'; c.fillRect(-12, 5, 24, 3);

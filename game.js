@@ -56,7 +56,7 @@ SKILLS.forEach((skill, index) => {
   button.className = 'skill'; button.dataset.skill = skill.id;
   const key = `${index >= 8 ? '⇧' : ''}${index % 8 + 1}`;
   button.dataset.key = key;
-  button.innerHTML = `<span class="key">${key}</span><span class="icon" aria-hidden="true">${skill.icon}</span><span class="name">${skill.name}</span><span class="count">0</span><span class="new" hidden>NEW</span>`;
+  button.innerHTML = `<span class="key">${key}</span><img class="icon" src="art/skills/${skill.id}.webp" alt=""><span class="name">${skill.name}</span><span class="count">0</span><span class="new" hidden>NEW</span>`;
   button.addEventListener('click', () => chooseSkill(skill.id));
   $('skills').append(button);
 });
@@ -142,6 +142,10 @@ function brief() {
   $('briefing-intro').hidden = !intro;
   if (intro) {
     $('intro-icon').textContent = intro.icon;
+    if (level.introduces.type === 'skill') {
+      const image = new Image(); image.alt = ''; image.src = `art/skills/${level.introduces.id}.webp`;
+      $('intro-icon').replaceChildren(image);
+    }
     $('intro-title').textContent = intro.title;
     $('intro-copy').textContent = intro.copy;
   }

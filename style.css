@@ -93,7 +93,8 @@ dialog h3 { font: 600 15px 'Space Grotesk', sans-serif; margin: 6px 0; }
 .skill:disabled { opacity: .38; }
 .skill.locked { opacity: .18; border-style: dashed; }
 .skill .new { position: absolute; bottom: -7px; left: 50%; transform: translateX(-50%); background: #f3c58a; color: #3b2a1d; font: 700 9px 'Space Grotesk', sans-serif; letter-spacing: .08em; padding: 1px 5px; border-radius: 3px; }
-.skill .icon { font: 28px/1 'Space Grotesk', sans-serif; height: 31px; }
+.skill .icon { width: 100%; height: 31px; object-fit: contain; }
+.intro-icon img { width: 40px; height: 40px; object-fit: contain; }
 .skill .name { font-size: 11px; font-weight: 500; }
 .skill .count { position: absolute; top: 5px; right: 7px; font: 600 12px 'Space Grotesk', sans-serif; }
 .skill .key { position: absolute; left: 7px; top: 5px; font-size: 9px; opacity: .55; }
