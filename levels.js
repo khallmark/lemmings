@@ -157,4 +157,15 @@ export const LEVELS = [
       [416, 100, 14, 60], [700, 120, 20, 40, 2], [700, 190, 230, 330], [740, 164, 20, 26], [916, 130, 14, 60]],
     elevators: [{ x: 430, width: 50, top: 160, bottom: 480, dwell: 90, phase: 0 }],
   },
+  {
+    id: 'over-the-top', chapter: 2, introduces: { type: 'combo', id: 'climber+floater' },
+    name: 'Over the Top', theme: 'The flooded court', difficulty: 'New combo',
+    hint: 'Burrow off the shelf. Beyond the steel wall, home sits across a pool, and the crowd overtakes a slow Stacker and walks off its end. Send an athlete over the wall to build the stair before anyone else arrives, or hold the crowd with a lookout while it grows.',
+    total: 10, need: 7, time: 240, spawn: [100, 196], exit: [860, 300],
+    skills: { digger: 2, basher: 2, builder: 2, blocker: 2, walker: 2, floater: 2, climber: 2 },
+    terrain: [[30, 160, 14, 160, 2], [44, 226, 286, 24], [316, 196, 14, 30, 2],
+      [30, 320, 650, 160], [460, 120, 20, 176, 2], [460, 296, 20, 24],
+      [660, 360, 84, 120], [744, 300, 186, 180], [916, 240, 14, 60, 2]],
+    water: [[660, 322, 84, 38]],
+  },
 ];
