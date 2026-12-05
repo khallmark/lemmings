@@ -5,7 +5,7 @@ export const SAFE_FALL = 100;
 // Ticks a Swimmer can stay under rock: 8 s.
 export const BREATH = 240;
 // Bump when a rule change would make old replays play out differently.
-export const ENGINE_VERSION = 9;
+export const ENGINE_VERSION = 10;
 
 // Ticks per action for each job. A walker moves 1 px every tick (30 px/s), so
 // every job is slower than the crowd: anyone behind catches up with the gnome
@@ -110,11 +110,13 @@ export class Game {
       // A Swimmer in open water breaches: it leaps from the surface like a Jumper from the ground.
       const water = w.state === 'swim' && (this.level.water || []).find(([x, y, width, height]) =>
         w.x >= x && w.x < x + width && w.y >= y && w.y < y + height);
+      // A gnome a spring has just thrown flies twice as high: a super bounce.
+      const sprung = w.state === 'jump' && w.sprung > 0;
       if (water) {
         for (let y = w.y - 1; y >= water[1] - 20; y--) if (this.at(w.x, y)) return false;
         w.y = water[1] - 1;
-      } else if (w.state !== 'walk' || !this.at(w.x, w.y)) return false;
-      w.state = 'jump'; w.vy = -5; w.fall = 0;
+      } else if (!sprung && (w.state !== 'walk' || !this.at(w.x, w.y))) return false;
+      w.state = 'jump'; w.vy = sprung ? -7 : -5; w.fall = 0; w.sprung = 0;
     } else if (skill === 'stoner') {
       this.paint(w.x - 8, w.y - 12, 17, 13, 1);
       this.finish(w);
@@ -264,11 +266,12 @@ export class Game {
     if (w.state === 'swim') w.state = 'walk';
 
     if (w.state === 'walk' && this.at(w.x, w.y) && (this.level.springs || []).some(([x, y]) => Math.abs(w.x - x) < 5 && Math.abs(w.y - y) < 5)) {
-      w.state = 'jump'; w.vy = -5; w.fall = 0;
+      w.state = 'jump'; w.vy = -5; w.fall = 0; w.sprung = 10;
       this.events.push({ type: 'spring', x: w.x, y: w.y });
     }
 
     if (w.state === 'jump') {
+      if (w.sprung) w.sprung--;
       w.vy += 0.25;
       if (!this.at(w.x + w.dir * 3, w.y - 8)) w.x += w.dir * 2;
       // A Scaler in midair grabs the wall it meets and climbs it.

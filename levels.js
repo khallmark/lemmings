@@ -10,7 +10,7 @@ export const SKILLS = [
   { id: 'climber', name: 'Scaler', icon: '↟', help: 'Climbs any vertical wall, steel included. An overhang knocks it off.', pace: 'Pace: climbs at a third of walking speed.' },
   { id: 'turner', name: 'Turner', icon: '↶', help: 'Turns one walking or swimming gnome around.', pace: 'Pace: instant.' },
   { id: 'miner', name: 'Tunneler', icon: '⤵', help: 'Digs a ramp down and forward, so the crowd walks down instead of falling.', pace: 'Pace: two fifths of walking speed.' },
-  { id: 'jumper', name: 'Jumper', icon: '⤴', help: 'Leaps about 80 px forward from solid footing.', pace: 'Pace: twice walking speed in the air.' },
+  { id: 'jumper', name: 'Jumper', icon: '⤴', help: 'Leaps about 80 px forward from solid footing. From a swim it breaches; just after a spring, it super bounces twice as high.', pace: 'Pace: twice walking speed in the air.' },
   { id: 'swimmer', name: 'Swimmer', icon: '≈', help: 'Dives in and swims under the surface. Slips under rock on one breath (about 120 px) and climbs out onto low banks. No help against lava or long falls.', pace: 'Pace: swims 15 px/s, half walking speed.' },
   { id: 'runner', name: 'Runner', icon: '»', help: 'Permanently doubles walking, climbing, and swimming speed. Jobs and timers keep their normal pace.', pace: 'Pace: twice as fast walking, climbing, and swimming.' },
   { id: 'bomber', name: 'Boomer', icon: '✹', help: 'Explodes after 3 seconds, clearing nearby earth. Steel survives.', pace: 'Pace: a 3 s fuse.' },
@@ -44,6 +44,7 @@ export const INTRODUCTIONS = {
   'combo:jumper+swimmer': { title: 'Breach', icon: '≈⤴', copy: 'Give a Swimmer in open water a Jumper and it leaps from the surface, onto a bank up to about 50 px high.' },
   'element:currents': { title: 'Currents', icon: '«', copy: 'Arrows in the water mark a current. It pushes swimmers as fast as they swim: against it they hold still, with it they go twice as fast. Swimmers keep facing the way they fell in, but a Turner works in the water too.' },
   'element:portals': { title: 'Portals', icon: '◎', copy: 'Step, fall, or dig into a blue ring and you come out of its gold ring, still facing the same way. A ring can hang in midair.' },
+  'combo:jumper+springs': { title: 'Super bounce', icon: '⥣⤴', copy: 'Give a Jumper to a gnome a spring has just thrown and it flies twice as high: about 110 px.' },
   'combo:builder+turner': { title: 'Zig-zag stairs', icon: '⌁↶', copy: 'A stair that hits a wall turns back. Build again the other way and a narrow shaft becomes a staircase.' },
 };
 
@@ -317,5 +318,21 @@ export const LEVELS = [
     water: [[300, 360, 300, 50]],
     crystals: [[450, 300]], requiredCrystals: 1,
     portals: [{ from: [306, 262], to: [700, 236] }, { from: [450, 315], to: [880, 232] }],
+  },
+  {
+    id: 'moon-bounce', chapter: 3, introduces: { type: 'combo', id: 'jumper+springs' },
+    name: 'Moon Bounce', theme: 'The spring garden', difficulty: 'Chapter finale',
+    hint: 'Step off the cliff and a spring throws you onto a ledge between a pool and a chasm. Stair across the chasm, starting near its edge. Home waits just past the far spring, locked until a crystal is in, and anyone it turns back is thrown into the chasm. One crystal lies at the end of a high shelf that only a super bounce reaches, and only a Scaler can grab. The other is down in the pool behind you. Hold the crowd on the cliff until the way is open.',
+    total: 10, need: 8, time: 240, spawn: [110, 140], exit: [660, 262],
+    // Drifters carry one gnome each and have no job here; they rest this level.
+    skills: { digger: 1, basher: 1, builder: 1, blocker: 1, walker: 1, floater: 0, climber: 1, turner: 1, miner: 1, jumper: 2, swimmer: 2 },
+    rests: ['floater'],
+    terrain: [[30, 0, 14, 440, 2], [916, 0, 14, 440, 2], [44, 195, 256, 245], [230, 226, 70, 214, 2],
+      [296, 276, 14, 164], [310, 380, 40, 60], [350, 280, 100, 160], [500, 262, 416, 178], [592, 162, 300, 18, 2],
+      // A lip low on the far wall turns a Scaler back toward home.
+      [900, 236, 16, 6, 2]],
+    water: [[310, 288, 40, 92]],
+    springs: [[303, 276], [560, 262]],
+    crystals: [[880, 152], [330, 300]], requiredCrystals: 1,
   },
 ];

@@ -319,11 +319,13 @@ export const policies = {
       once(g, 'blocker', 1, w => w.id > 0 && w.state === 'walk' && w.dir === 1 && w.y === 195 && w.x >= 284 && w.x <= 290);
       if (g.crystals.size) once(g, 'walker', 1, w => w.state === 'blocker'); },
     g => { const scout = g.lemmings[0];
-      if (scout?.alive && scout.state === 'walk' && !scout.swimmer) { g.assign(0, 'swimmer'); g.assign(0, 'climber'); }
+      if (scout?.alive && scout.state === 'walk' && !scout.swimmer) g.assign(0, 'swimmer');
+      once(g, 'climber', 1, w => w.id === 0 && w.state === 'swim' && w.dir === 1);
       once(g, 'turner', 1, w => w.id === 0 && w.state === 'walk' && w.dir === -1 && w.y === 270 && w.x <= 650);
       once(g, 'builder', 1, w => w.id === 0 && w.state === 'walk' && w.dir === 1 && w.y === 270 && w.x >= 650 && w.x <= 656);
       once(g, 'digger', 1, w => w.id > 0 && w.state === 'walk' && w.dir === 1 && w.y === 195 && w.x >= 281 && w.x <= 285);
-      if (g.crystals.size) once(g, 'basher', 1, w => w.state === 'walk' && w.dir === 1 && w.y >= 223 && w.y <= 228 && w.x < 295); },
+      if (g.crystals.size && g.skills.builder === 0 && !g.lemmings.some(w => w.state === 'builder'))
+        once(g, 'basher', 1, w => w.state === 'walk' && w.dir === 1 && w.y >= 223 && w.y <= 228 && w.x < 295); },
     g => { const scout = g.lemmings[0];
       if (scout?.alive && scout.state === 'walk' && !scout.swimmer) g.assign(0, 'swimmer');
       once(g, 'turner', 1, w => w.id === 0 && w.state === 'walk' && w.dir === -1 && w.y === 270 && w.x <= 650);
@@ -332,4 +334,24 @@ export const policies = {
       once(g, 'blocker', 1, w => w.id > 0 && w.state === 'walk' && w.dir === 1 && w.y === 195 && w.x >= 284 && w.x <= 290);
       if (g.crystals.size) once(g, 'miner', 1, w => w.state === 'walk' && w.dir === 1 && w.y === 195 && w.x >= 236 && w.x <= 242); },
   ],
+  'moon-bounce': [
+    g => { once(g, 'climber', 1, w => w.id === 0 && w.state === 'walk' && w.y === 280);
+      once(g, 'builder', 1, w => w.id === 0 && w.state === 'walk' && w.dir === 1 && w.y === 280 && w.x >= 418 && w.x <= 422);
+      once(g, 'jumper', 2, w => w.id === 0 && w.state === 'jump' && w.sprung > 0 && w.x > 540);
+      once(g, 'blocker', 1, w => w.id > 0 && w.state === 'walk' && w.dir === 1 && w.y === 195 && w.x >= 284 && w.x <= 290);
+      if (g.crystals.size) once(g, 'walker', 1, w => w.state === 'blocker'); },
+    g => { const scout = g.lemmings[0];
+      if (scout?.alive && scout.state === 'walk' && !scout.swimmer) g.assign(0, 'swimmer');
+      once(g, 'turner', 1, w => w.id === 0 && w.state === 'walk' && w.dir === 1 && w.y === 280 && w.x >= 395);
+      once(g, 'builder', 1, w => w.id === 0 && w.state === 'walk' && w.dir === 1 && w.y === 280 && w.x >= 418 && w.x <= 422);
+      once(g, 'digger', 1, w => w.id > 0 && w.state === 'walk' && w.dir === 1 && w.y === 195 && w.x >= 281 && w.x <= 285);
+      if (g.crystals.size && g.skills.builder === 0 && !g.lemmings.some(w => w.state === 'builder'))
+        once(g, 'basher', 1, w => w.state === 'walk' && w.dir === 1 && w.y >= 223 && w.y <= 228 && w.x < 295); },
+    g => { once(g, 'climber', 1, w => w.id === 0 && w.state === 'walk' && w.y === 280);
+      once(g, 'builder', 1, w => w.id === 0 && w.state === 'walk' && w.dir === 1 && w.y === 280 && w.x >= 418 && w.x <= 422);
+      once(g, 'jumper', 2, w => w.id === 0 && w.state === 'jump' && w.sprung > 0 && w.x > 540);
+      once(g, 'blocker', 1, w => w.id > 0 && w.state === 'walk' && w.dir === 1 && w.y === 195 && w.x >= 284 && w.x <= 290);
+      if (g.crystals.size) once(g, 'miner', 1, w => w.state === 'walk' && w.dir === 1 && w.y === 195 && w.x >= 236 && w.x <= 242); },
+  ],
+
 };

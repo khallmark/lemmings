@@ -322,6 +322,22 @@ test('a current holds swimmers against it and doubles their speed with it', () =
   assert.ok(along >= 2 * still - 4 && along <= 2 * still + 4, `${along} px with the current, ${still} px in still water`);
 });
 
+test('a Jumper given to a gnome a spring just threw flies about twice as high', () => {
+  const peak = boost => {
+    const g = world({ springs: [[200, 300]], skills: { jumper: 1 } });
+    let top = 300, sprung = false;
+    for (let t = 0; t < 300; t++) {
+      const w = g.lemmings[0];
+      if (w.state === 'jump' && !sprung) { sprung = true; if (boost) g.assign(0, 'jumper'); }
+      g.update(); top = Math.min(top, g.lemmings[0].y);
+    }
+    return 300 - top;
+  };
+  const hop = peak(false), bounce = peak(true);
+  assert.ok(hop >= 50 && hop <= 60, `a spring alone lifts ${hop} px`);
+  assert.ok(bounce >= 100 && bounce <= 115, `a super bounce lifts ${bounce} px`);
+});
+
 test('a stair that ends a few pixels short of a ledge still carries walkers onto it', () => {
   for (const gap of [1, 2, 4]) {
     const probe = world({ skills: { builder: 1 } });

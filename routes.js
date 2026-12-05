@@ -147,8 +147,16 @@ export const ROUTES = {
     { name: 'Send a Swimmer through the hanging ring, turn it back from under the step and stair up, then breach onto the islet from the pool for the crystal; a Stopper holds the cliff until home opens and a Walker frees it', saved: 10,
       inputs: [[33, 'assign', 0, 'swimmer'], [252, 'assign', 1, 'blocker'], [381, 'assign', 0, 'turner'], [381, 'assign', 0, 'builder'], [1233, 'assign', 0, 'jumper'], [1265, 'assign', 1, 'walker']] },
     { name: 'The same scout as a Swimmer-Scaler that climbs the islet; the crowd waits in a Burrower pit on the steel shelf and smashes out', saved: 10,
-      inputs: [[33, 'assign', 0, 'swimmer'], [33, 'assign', 0, 'climber'], [249, 'assign', 1, 'digger'], [742, 'assign', 0, 'turner'], [742, 'assign', 0, 'builder'], [1835, 'assign', 1, 'basher']] },
+      inputs: [[33, 'assign', 0, 'swimmer'], [249, 'assign', 1, 'digger'], [381, 'assign', 0, 'turner'], [381, 'assign', 0, 'builder'], [1339, 'assign', 0, 'climber'], [2813, 'assign', 1, 'basher']] },
     { name: 'The breaching scout again; hold the cliff with a Stopper, then tunnel under it so it falls in and follows', saved: 10,
       inputs: [[33, 'assign', 0, 'swimmer'], [252, 'assign', 1, 'blocker'], [381, 'assign', 0, 'turner'], [381, 'assign', 0, 'builder'], [1233, 'assign', 0, 'jumper'], [1294, 'assign', 5, 'miner']] },
+  ],
+  'moon-bounce': [
+    { name: 'Make the first gnome a Scaler, stair across the chasm, and super bounce off the far spring into the floating block, which it grabs and climbs for the crystal; a Stopper holds the cliff and a Walker frees it', saved: 10,
+      inputs: [[252, 'assign', 1, 'blocker'], [287, 'assign', 0, 'climber'], [325, 'assign', 0, 'builder'], [664, 'assign', 0, 'jumper'], [988, 'assign', 1, 'walker']] },
+    { name: 'Make the first gnome a Swimmer and turn it back into the pool for the crystal; it bobs out facing the chasm and stairs across, while the crowd waits in a Burrower pit and smashes out', saved: 10,
+      inputs: [[33, 'assign', 0, 'swimmer'], [249, 'assign', 1, 'digger'], [302, 'assign', 0, 'turner'], [571, 'assign', 0, 'builder'], [859, 'assign', 2, 'basher']] },
+    { name: 'Scaler, stair, and super bounce as in the first route; hold the cliff with a Stopper, then tunnel under it', saved: 10,
+      inputs: [[252, 'assign', 1, 'blocker'], [287, 'assign', 0, 'climber'], [325, 'assign', 0, 'builder'], [664, 'assign', 0, 'jumper'], [1019, 'assign', 9, 'miner']] },
   ],
 };
