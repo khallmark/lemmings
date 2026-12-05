@@ -14,7 +14,7 @@ The campaign is being rebuilt chapter by chapter from the game bible. Chapter 1,
 steel, Stacker, Stopper, Walker, water, and Drifter. Chapter 2, *Cloudseed Cliffs*,
 is playable too: wind, the Scaler, elevators, the Scaler + Drifter athlete,
 crystals, the Turner, the Tunneler, switches and gates, and zig-zag stairs.
-Chapter 3, *Tidal Caverns*, brings the Jumper, springs, the wall catch, the Swimmer, who dives under rock on one breath, the breach, a Swimmer leaping out of the water, currents, portals, and the super bounce, a Jumper launched off a spring, in its finale. Each level has at least two documented solutions that use
+Chapter 3, *Tidal Caverns*, brings the Jumper, springs, the wall catch, the Swimmer, who dives under rock on one breath, the breach, a Swimmer leaping out of the water, currents, portals, and the super bounce, a Jumper launched off a spring, in its finale. Chapter 4, *The Conveyor Works*, opens with the Runner, who outruns the crowd to finish slow jobs before they arrive. Each level has at least two documented solutions that use
 different skills.
 
 ## Play the game

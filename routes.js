@@ -159,4 +159,12 @@ export const ROUTES = {
     { name: 'Scaler, stair, and super bounce as in the first route; hold the cliff with a Stopper, then tunnel under it', saved: 10,
       inputs: [[252, 'assign', 1, 'blocker'], [287, 'assign', 0, 'climber'], [325, 'assign', 0, 'builder'], [664, 'assign', 0, 'jumper'], [1019, 'assign', 9, 'miner']] },
   ],
+  'quick-feet': [
+    { name: 'Slow the release and make the first gnome a Runner: it outruns the crowd and finishes both stairs before they arrive. Turn the second gnome back to hop onto the crystal pillar, and burrow into home', saved: 12,
+      inputs: [[0, 'rate', 1], [15, 'assign', 0, 'runner'], [175, 'assign', 1, 'turner'], [265, 'assign', 1, 'jumper'], [281, 'assign', 0, 'builder'], [591, 'assign', 0, 'builder'], [1052, 'assign', 0, 'digger']] },
+    { name: 'Hold the cliff with a Stopper while the first gnome builds both stairs; a crowd gnome bouncing west climbs the crystal pillar, a Walker frees the Stopper, and a Smasher opens home from the ledge', saved: 12,
+      inputs: [[534, 'assign', 0, 'builder'], [561, 'assign', 1, 'blocker'], [866, 'assign', 0, 'builder'], [1104, 'assign', 2, 'climber'], [1245, 'assign', 1, 'walker'], [1879, 'assign', 0, 'basher']] },
+    { name: 'Hold the cliff as in the second route; a crowd gnome bouncing west hops onto the pillar, and a Tunneler ramps the crowd down into home', saved: 12,
+      inputs: [[534, 'assign', 0, 'builder'], [561, 'assign', 1, 'blocker'], [866, 'assign', 0, 'builder'], [1094, 'assign', 2, 'jumper'], [1154, 'assign', 1, 'walker'], [1360, 'assign', 0, 'miner']] },
+  ],
 };

@@ -354,4 +354,26 @@ export const policies = {
       if (g.crystals.size) once(g, 'miner', 1, w => w.state === 'walk' && w.dir === 1 && w.y === 195 && w.x >= 236 && w.x <= 242); },
   ],
 
+  'quick-feet': (() => {
+    const stairs = (g, who) => {
+      once(g, 'builder', 2, w => who(w) && w.state === 'walk' && w.dir === 1 && w.y === 250 && w.x >= 636 && w.x <= 639);
+      once(g, 'builder', 1, w => who(w) && w.state === 'walk' && w.dir === 1 && w.y === 218 && w.x >= 776 && w.x <= 779); };
+    const hold = g => { stairs(g, w => w.id === 0);
+      once(g, 'blocker', 1, w => w.id > 0 && w.state === 'walk' && w.dir === 1 && w.y === 250 && w.x >= 618 && w.x <= 622);
+      if (g.crystals.size && g.skills.builder === 0 && !g.lemmings.some(w => w.state === 'builder')) once(g, 'walker', 1, w => w.state === 'blocker'); };
+    const jump = g => once(g, 'jumper', 1, w => w.state === 'walk' && w.dir === -1 && w.y === 250 && w.x >= 108 && w.x <= 110);
+    return [
+      g => { if (g.tick === 0) g.setReleaseRate(1);
+        if (g.lemmings[0]?.alive && !g.lemmings[0].runner) g.assign(0, 'runner');
+        stairs(g, w => w.id === 0);
+        once(g, 'turner', 1, w => w.id === 1 && w.state === 'walk' && w.dir === 1 && w.y === 250 && w.x >= 200);
+        jump(g);
+        once(g, 'digger', 1, w => w.state === 'walk' && w.dir === 1 && w.y === 186 && w.x >= 1218 && w.x <= 1222); },
+      g => { hold(g);
+        once(g, 'climber', 1, w => w.state === 'walk' && w.dir === -1 && w.y === 250 && w.x <= 100);
+        once(g, 'basher', 1, w => w.state === 'walk' && w.dir === -1 && w.y === 266 && w.x <= 1278); },
+      g => { hold(g); jump(g);
+        once(g, 'miner', 1, w => w.state === 'walk' && w.dir === 1 && w.y === 186 && w.x >= 1078 && w.x <= 1082); },
+    ];
+  })(),
 };

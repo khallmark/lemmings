@@ -52,7 +52,7 @@ test('inventories are just enough and every unlocked skill has a job', () => {
   for (const [index, level] of LEVELS.entries()) {
     const chapter = CHAPTERS.find(c => c.number === level.chapter);
     const unlocked = unlockedBefore(index);
-    const newest = [...unlocked].slice(-2);
+    const newest = [...unlocked].slice(-(chapter.newestCount || 2));
     assert.deepEqual(new Set(Object.keys(level.skills)), unlocked, `${level.name} offers exactly the unlocked skills`);
     const runs = ROUTES[level.id].map(route => play(level, route.inputs));
     for (const id of unlocked) {

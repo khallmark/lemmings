@@ -45,6 +45,7 @@ export const INTRODUCTIONS = {
   'element:currents': { title: 'Currents', icon: '«', copy: 'Arrows in the water mark a current. It pushes swimmers as fast as they swim: against it they hold still, with it they go twice as fast. Swimmers keep facing the way they fell in, but a Turner works in the water too.' },
   'element:portals': { title: 'Portals', icon: '◎', copy: 'Step, fall, or dig into a blue ring and you come out of its gold ring, still facing the same way. A ring can hang in midair.' },
   'combo:jumper+springs': { title: 'Super bounce', icon: '⥣⤴', copy: 'Give a Jumper to a gnome a spring has just thrown and it flies twice as high: about 110 px.' },
+  'skill:runner': { title: 'Runner', icon: '»', copy: 'Twice as fast on its feet. A Runner overtakes the crowd and finishes a slow job before they reach it. One per gnome.' },
   'combo:builder+turner': { title: 'Zig-zag stairs', icon: '⌁↶', copy: 'A stair that hits a wall turns back. Build again the other way and a narrow shaft becomes a staircase.' },
 };
 
@@ -56,6 +57,8 @@ export const CHAPTERS = [
   { number: 2, name: 'Cloudseed Cliffs', skillMargin: 1, rescueShare: 0.7 },
   // From chapter 3 only the two newest skills get a spare.
   { number: 3, name: 'Tidal Caverns', skillMargin: 0, newestMargin: 1, rescueShare: 0.8 },
+  // From chapter 4 only the newest skill gets a spare, and the target is all but two of twelve.
+  { number: 4, name: 'The Conveyor Works', skillMargin: 0, newestMargin: 1, newestCount: 1, rescueShare: 0.85 },
 ];
 
 // Rectangles are [x, y, width, height, material]. Material 2 is indestructible steel;
@@ -336,5 +339,20 @@ export const LEVELS = [
     water: [[310, 288, 40, 92]],
     springs: [[303, 276], [560, 262]],
     crystals: [[880, 152], [330, 300]], requiredCrystals: 1,
+  },
+  {
+    id: 'quick-feet', chapter: 4, introduces: { type: 'skill', id: 'runner' },
+    name: 'Quick Feet', theme: 'The foundry gate', difficulty: 'New skill',
+    hint: 'Two stairs over the chasms take twenty seconds, and the crowd is right behind. A Runner overtakes them all and finishes both before they arrive (slow the release to give it room); otherwise hold the cliff. Home is locked until the crystal on the pillar behind the hatch is in: only a gnome heading west can hop or climb onto it. Home is in a cave under the plateau, so dig, ramp, or smash your way in.',
+    width: 1440, total: 12, need: 10, time: 240, spawn: [130, 220], exit: [1210, 266],
+    // Drifters and Swimmers carry one gnome each and have no job here; they rest this level.
+    skills: { digger: 1, basher: 1, builder: 2, blocker: 1, walker: 1, floater: 0, climber: 1, turner: 1, miner: 1, jumper: 1, swimmer: 0, runner: 2 },
+    rests: ['floater', 'swimmer'],
+    terrain: [[30, 0, 14, 440, 2], [1426, 0, 14, 440, 2], [44, 250, 596, 190], [44, 210, 40, 40],
+      // A lip over the crystal pillar turns a Scaler back off the west wall.
+      [44, 180, 10, 5, 2], [730, 218, 50, 222], [870, 186, 400, 254], [1150, 231, 105, 35, 0], [1270, 266, 156, 174],
+      // Lips on both sides of the ledge knock Scalers back, so the ledge is a dead end.
+      [1410, 236, 16, 6, 2], [1270, 236, 8, 5, 2]],
+    crystals: [[64, 202]], requiredCrystals: 1,
   },
 ];
