@@ -270,4 +270,27 @@ export const policies = {
       once(g, 'digger', 1, w => w.state === 'walk' && w.y === 270 && w.x >= 64 && w.x <= 68);
       once(g, 'walker', 1, w => w.state === 'digger' && w.y >= 360); },
   ],
+  breach: [
+    g => { const scout = g.lemmings[0];
+      if (scout?.alive && scout.state === 'walk' && !scout.swimmer) g.assign(0, 'swimmer');
+      once(g, 'jumper', 3, w => w.id === 0 && w.state === 'walk' && w.dir === 1 && w.y === 195 && w.x >= 262 && w.x <= 268);
+      once(g, 'jumper', 2, w => w.id === 0 && w.state === 'swim' && w.dir === 1 && w.x >= 336 && w.x <= 340);
+      once(g, 'turner', 1, w => w.id === 0 && w.state === 'walk' && w.dir === 1 && w.y === 255 && w.x > 408);
+      once(g, 'builder', 1, w => w.id === 0 && w.state === 'walk' && w.dir === -1 && w.y === 255 && w.x <= 395);
+      once(g, 'blocker', 1, w => w.id > 0 && w.state === 'walk' && w.dir === 1 && w.y === 195 && w.x >= 284 && w.x <= 290);
+      if (g.skills.builder === 0 && !g.lemmings.some(w => w.state === 'builder')) once(g, 'walker', 1, w => w.state === 'blocker'); },
+    g => { const scout = g.lemmings[0];
+      if (scout?.alive && scout.state === 'walk' && !scout.swimmer) { g.assign(0, 'swimmer'); g.assign(0, 'floater'); g.assign(0, 'climber'); }
+      once(g, 'turner', 1, w => w.id === 0 && w.state === 'walk' && w.dir === 1 && w.y === 255 && w.x > 408);
+      once(g, 'builder', 1, w => w.id === 0 && w.state === 'walk' && w.dir === -1 && w.y === 255 && w.x <= 395);
+      once(g, 'digger', 1, w => w.id > 0 && w.state === 'walk' && w.dir === 1 && w.y === 195 && w.x >= 281 && w.x <= 285);
+      if (g.skills.builder === 0 && !g.lemmings.some(w => w.state === 'builder')) once(g, 'basher', 1, w => w.state === 'walk' && w.dir === 1 && w.y >= 223 && w.y <= 228 && w.x < 295); },    g => { const scout = g.lemmings[0];
+      if (scout?.alive && scout.state === 'walk' && !scout.swimmer) g.assign(0, 'swimmer');
+      once(g, 'jumper', 3, w => w.id === 0 && w.state === 'walk' && w.dir === 1 && w.y === 195 && w.x >= 262 && w.x <= 268);
+      once(g, 'climber', 1, w => w.id === 0 && w.state === 'swim' && w.x > 380);
+      once(g, 'turner', 1, w => w.id === 0 && w.state === 'walk' && w.dir === 1 && w.y === 255 && w.x > 408);
+      once(g, 'builder', 1, w => w.id === 0 && w.state === 'walk' && w.dir === -1 && w.y === 255 && w.x <= 395);
+      once(g, 'blocker', 1, w => w.id > 0 && w.state === 'walk' && w.dir === 1 && w.y === 195 && w.x >= 284 && w.x <= 290);
+      if (g.skills.builder === 0 && !g.lemmings.some(w => w.state === 'builder')) once(g, 'miner', 1, w => w.state === 'walk' && w.dir === 1 && w.y === 195 && w.x >= 236 && w.x <= 242); },
+  ],
 };

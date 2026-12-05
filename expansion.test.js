@@ -286,6 +286,27 @@ test('swimmers dive under rock on one breath and climb out onto low banks', () =
   assert.equal(pool([], 280, ['swimmer', 'climber']).saved, 1, 'a Scaler climbs out of it');
 });
 
+test('a Swimmer given a Jumper breaches onto a bank too high to climb out onto', () => {
+  const breach = (bank, from = 390) => {
+    const g = world({ exit: [600, bank], water: [[200, 300, 240, 60]], skills: { swimmer: 1, jumper: 1 },
+      terrain: [[0, 300, 200, 140], [200, 360, 240, 80], [440, bank, 520, 440 - bank]] });
+    g.assign(0, 'swimmer');
+    for (let t = 0; t < 1500; t++) {
+      const w = g.lemmings[0];
+      if (w.alive && w.state === 'swim' && w.dir === 1 && w.x === from) g.assign(0, 'jumper');
+      g.update();
+    }
+    return g;
+  };
+  assert.equal(breach(255).saved, 1, 'leaps 45 px out of the water');
+  assert.equal(breach(235).saved, 0, 'a 65 px bank is out of reach');
+  const under = world({ water: [[200, 300, 240, 60]], skills: { swimmer: 1, jumper: 1 },
+    terrain: [[0, 300, 200, 140], [200, 360, 240, 80], [260, 270, 100, 40]] });
+  under.assign(0, 'swimmer');
+  while (!(under.lemmings[0].state === 'swim' && under.lemmings[0].x === 300)) under.update();
+  assert.equal(under.assign(0, 'jumper'), false, 'no breach from under rock');
+});
+
 test('a stair that ends a few pixels short of a ledge still carries walkers onto it', () => {
   for (const gap of [1, 2, 4]) {
     const probe = world({ skills: { builder: 1 } });

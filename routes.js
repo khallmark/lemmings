@@ -129,4 +129,12 @@ export const ROUTES = {
     { name: 'Smash out, hold the shore, stair onto the west ledge, burrow down the earth column, and stop the Burrower at the tunnel (the Stopper stays)', saved: 9,
       inputs: [[188, 'assign', 0, 'basher'], [359, 'assign', 2, 'blocker'], [499, 'assign', 0, 'builder'], [813, 'assign', 0, 'digger'], [1023, 'assign', 0, 'walker']] },
   ],
+  'breach': [
+    { name: 'Leap a Swimmer off the cliff, breach onto the stack, turn it and stair back while a Stopper holds the cliff, then free the Stopper', saved: 10,
+      inputs: [[33, 'assign', 0, 'swimmer'], [185, 'assign', 0, 'jumper'], [252, 'assign', 1, 'blocker'], [549, 'assign', 0, 'jumper'], [593, 'assign', 0, 'turner'], [607, 'assign', 0, 'builder'], [895, 'assign', 1, 'walker']] },
+    { name: 'Drift a Swimmer-Scaler to the beach, climb the stack, turn it and stair back while the crowd waits in a Burrower pit on the steel shelf, then smash out onto the stair', saved: 10,
+      inputs: [[33, 'assign', 0, 'swimmer'], [33, 'assign', 0, 'floater'], [33, 'assign', 0, 'climber'], [249, 'assign', 1, 'digger'], [626, 'assign', 0, 'turner'], [640, 'assign', 0, 'builder'], [928, 'assign', 2, 'basher']] },
+    { name: 'Leap a Swimmer off the cliff and make it a Scaler at the stack; stair back while a Stopper holds the cliff, then tunnel under the Stopper so it falls in and follows', saved: 10,
+      inputs: [[33, 'assign', 0, 'swimmer'], [185, 'assign', 0, 'jumper'], [252, 'assign', 1, 'blocker'], [325, 'assign', 0, 'climber'], [493, 'assign', 0, 'turner'], [507, 'assign', 0, 'builder'], [795, 'assign', 4, 'miner']] },
+  ],
 };

@@ -41,6 +41,7 @@ export const INTRODUCTIONS = {
   'element:springs': { title: 'Springs', icon: '⥣', copy: 'A gold pad throws whoever walks onto it into a free leap, the way they are facing. Next to a wall it throws them straight back.' },
   'combo:climber+jumper': { title: 'Wall catch', icon: '↟⤴', copy: 'A Scaler that leaps into a wall grabs it and climbs. It is the only way onto a sheer cliff with no ledge at its foot.' },
   'skill:swimmer': { title: 'Swimmer', icon: '≈', copy: 'Dives in and swims below the surface, slipping under rock for one breath of about 120 px. Climbs out onto low banks. One per gnome.' },
+  'combo:jumper+swimmer': { title: 'Breach', icon: '≈⤴', copy: 'Give a Swimmer in open water a Jumper and it leaps from the surface, onto a bank up to about 50 px high.' },
   'combo:builder+turner': { title: 'Zig-zag stairs', icon: '⌁↶', copy: 'A stair that hits a wall turns back. Build again the other way and a narrow shaft becomes a staircase.' },
 };
 
@@ -276,5 +277,15 @@ export const LEVELS = [
       [350, 250, 210, 10, 2], [560, 300, 370, 45], [760, 300, 20, 45, 0], [820, 345, 110, 95, 0], [916, 120, 14, 180, 2]],
     water: [[360, 300, 200, 30]],
     gates: [{ rect: [230, 300, 30, 5], switch: [735, 370] }],
+  },
+  {
+    id: 'breach', chapter: 3, introduces: { type: 'combo', id: 'jumper+swimmer' },
+    name: 'Breach', theme: 'The sea stack', difficulty: 'New combo',
+    hint: 'Home is on the sea stack, 45 px above the water: too high to climb out onto. One gnome has to get there and stair back to the cliff. It can leap off the cliff past the beach and breach onto the stack, or drift down to the beach and climb it. The crowd waits on the cliff behind a Stopper or in a Burrower pit on the steel shelf.',
+    total: 10, need: 8, time: 240, spawn: [110, 140], exit: [490, 255],
+    skills: { digger: 1, basher: 1, builder: 1, blocker: 1, walker: 1, floater: 1, climber: 1, turner: 1, miner: 1, jumper: 3, swimmer: 2 },
+    terrain: [[30, 0, 14, 440, 2], [916, 0, 14, 440, 2], [44, 195, 256, 245], [230, 226, 70, 214, 2],
+      [300, 300, 20, 140], [300, 380, 616, 60], [393, 255, 122, 125]],
+    water: [[320, 300, 596, 80]],
   },
 ];
