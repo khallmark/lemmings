@@ -37,6 +37,7 @@ export const INTRODUCTIONS = {
   'skill:turner': { title: 'Turner', icon: '↶', copy: 'About face! Send one gnome the other way while the crowd keeps going.' },
   'skill:miner': { title: 'Tunneler', icon: '⤵', copy: 'Digs a ramp down and forward. It is the gentle way down a mountain.' },
   'element:gates': { title: 'Switches & gates', icon: '⊓', copy: 'Step on the switch and the matching gate opens for good. One gnome can open the way for everyone.' },
+  'skill:jumper': { title: 'Jumper', icon: '⤴', copy: 'One leap, about 80 px forward and 55 px up, from solid footing. It lifts one gnome where a stair is too short, and it sails over a Stopper.' },
   'combo:builder+turner': { title: 'Zig-zag stairs', icon: '⌁↶', copy: 'A stair that hits a wall turns back. Build again the other way and a narrow shaft becomes a staircase.' },
 };
 
@@ -46,6 +47,8 @@ export const INTRODUCTIONS = {
 export const CHAPTERS = [
   { number: 1, name: 'Mosslight Hollow', skillMargin: 2, rescueShare: 0.6 },
   { number: 2, name: 'Cloudseed Cliffs', skillMargin: 1, rescueShare: 0.7 },
+  // From chapter 3 only the two newest skills get a spare.
+  { number: 3, name: 'Tidal Caverns', skillMargin: 0, newestMargin: 1, rescueShare: 0.8 },
 ];
 
 // Rectangles are [x, y, width, height, material]. Material 2 is indestructible steel;
@@ -220,5 +223,17 @@ export const LEVELS = [
     skills: { digger: 2, basher: 2, builder: 3, blocker: 2, walker: 2, floater: 2, climber: 2, turner: 2, miner: 2 },
     terrain: [[30, 0, 14, 440, 2], [44, 270, 596, 170], [44, 240, 316, 30], [640, 270, 20, 8], [200, 150, 300, 60], [200, 110, 10, 40, 2],
       [570, 200, 20, 70], [640, 330, 120, 110], [760, 266, 170, 174], [744, 236, 16, 13, 2], [666, 200, 60, 56, 2], [916, 200, 14, 66, 2]],
+  },
+  {
+    id: 'hop-to-it', chapter: 3, introduces: { type: 'skill', id: 'jumper' },
+    name: 'Hop to It', theme: 'The tide gate', difficulty: 'New skill',
+    hint: 'The tide gate opens from the switch on top of the ridge, 50 px above the floor, and a stair over the pool only reaches its face. Jump a gnome onto it, or climb. Burrow through the window in the steel to leave the cliff, and smash out once the stair is ready, or hold the crowd at the pool. Then tunnel or smash through the ridge.',
+    total: 10, need: 8, time: 75, spawn: [230, 150], direction: -1, exit: [860, 300],
+    skills: { digger: 1, basher: 2, builder: 1, blocker: 1, walker: 1, floater: 1, climber: 1, turner: 1, miner: 2, jumper: 2 },
+    terrain: [[30, 0, 14, 440, 2], [44, 180, 220, 50], [44, 230, 96, 10, 2], [140, 230, 90, 10], [230, 230, 34, 10, 2], [44, 240, 220, 30],
+      [44, 270, 220, 170, 2], [264, 300, 36, 140], [300, 340, 80, 100], [380, 250, 80, 190], [460, 300, 470, 140],
+      [760, 150, 16, 100, 2], [916, 150, 14, 150, 2]],
+    water: [[300, 302, 80, 38]],
+    gates: [{ rect: [760, 250, 16, 50], switch: [430, 250] }],
   },
 ];

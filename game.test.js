@@ -52,6 +52,7 @@ test('inventories are just enough and every unlocked skill has a job', () => {
   for (const [index, level] of LEVELS.entries()) {
     const chapter = CHAPTERS.find(c => c.number === level.chapter);
     const unlocked = unlockedBefore(index);
+    const newest = [...unlocked].slice(-2);
     assert.deepEqual(new Set(Object.keys(level.skills)), unlocked, `${level.name} offers exactly the unlocked skills`);
     const runs = ROUTES[level.id].map(route => play(level, route.inputs));
     for (const id of unlocked) {
@@ -60,7 +61,8 @@ test('inventories are just enough and every unlocked skill has a job', () => {
       const rests = (level.rests || []).includes(id);
       assert.ok(!rests || ['floater', 'climber', 'swimmer', 'runner', 'shield'].includes(id), `${level.name}: ${id} cannot rest`);
       assert.ok(rests ? most === 0 : most > 0, `${level.name}: ${rests ? 'a resting skill is used' : `no documented route uses ${id}`}`);
-      assert.equal(level.skills[id], most + chapter.skillMargin, `${level.name}: ${id} inventory`);
+      const margin = chapter.newestMargin !== undefined && newest.includes(id) ? chapter.newestMargin : chapter.skillMargin;
+      assert.equal(level.skills[id], most + margin, `${level.name}: ${id} inventory`);
     }
     const best = Math.max(...runs.map(g => g.saved));
     assert.equal(level.need, Math.round(best * chapter.rescueShare), `${level.name}: rescue target`);

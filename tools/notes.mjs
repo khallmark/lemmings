@@ -16,4 +16,5 @@ export const notes = {
   'locked-gate': ['Ramp down behind a lookout on the rim, two stairs over the fort wall', 'Burrow into the cave and smash out while a turned-back athlete opens the gate'],
   'up-the-chimney': ['Tunnel off the mesa, smash the rock, hold the lip while one gnome zig-zags up', 'An athlete zig-zags up while the crowd burrows down and waits behind the rock, then smash it'],
   'ironroot-ridge': ['Lookout, tunnel off the perch, seven Scalers', 'Lookout, tunnel off the perch, float the lookout down, stairs behind a second lookout, smash the hump'],
+  'hop-to-it': ['Tunnel through the window in the steel, smash off the cliff, hold the pool while a stair grows, jump onto the switch, smash the ridge', 'An athlete floats down early, stairs the pool, and climbs to the switch while the crowd burrows and waits, then smash out twice'],
 };

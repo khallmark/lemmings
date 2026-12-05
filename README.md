@@ -13,7 +13,8 @@ The campaign is being rebuilt chapter by chapter from the game bible. Chapter 1,
 *Mosslight Hollow*, is playable: eight levels introducing the Burrower, Smasher,
 steel, Stacker, Stopper, Walker, water, and Drifter. Chapter 2, *Cloudseed Cliffs*,
 is playable too: wind, the Scaler, elevators, the Scaler + Drifter athlete,
-crystals, the Turner, the Tunneler, switches and gates, and zig-zag stairs. Each level has at least two documented solutions that use
+crystals, the Turner, the Tunneler, switches and gates, and zig-zag stairs.
+Chapter 3, *Tidal Caverns*, has begun with the Jumper. Each level has at least two documented solutions that use
 different skills.
 
 ## Play the game

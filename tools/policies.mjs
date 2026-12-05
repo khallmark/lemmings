@@ -205,4 +205,24 @@ export const policies = {
       if (g.skills.builder === 1 && !g.lemmings.some(w => w.alive && w.state === 'builder'))
         once(g, 'basher', 2, w => w.state === 'walk' && w.dir === 1 && w.x >= 560 && w.x <= 566 && w.y === 270); },
   ],
+  'hop-to-it': [
+    g => { once(g, 'miner', 2, w => w.state === 'walk' && w.dir === 1 && w.x === 50 && w.y === 180);
+      if (g.skills.miner === 1 && !g.lemmings.some(w => w.state === 'miner'))
+        once(g, 'basher', 2, w => w.state === 'walk' && w.dir === 1 && w.y >= 266 && w.y <= 270 && w.x >= 222 && w.x <= 240);
+      once(g, 'builder', 1, w => w.state === 'walk' && w.dir === 1 && w.y === 300 && w.x >= 294 && w.x <= 298);
+      const next = leader(g, w => w.state === 'walk' && w.dir === 1 && w.y === 300 && w.x >= 266 && w.x < 290);
+      if (next && g.skills.blocker === 1 && g.lemmings.some(w => w.state === 'builder')) g.assign(next.id, 'blocker');
+      once(g, 'jumper', 2, w => w.state === 'walk' && w.dir === 1 && w.y === 272 && w.x >= 366 && w.x < 380);
+      if (g.openGates.size) once(g, 'walker', 1, w => w.state === 'blocker');
+      if (g.skills.walker === 0) once(g, 'basher', 1, w => w.state === 'walk' && w.dir === 1 && w.y === 272 && w.x >= 372 && w.x < 380); },
+    g => { const scout = g.lemmings[0];
+      if (scout?.alive && scout.state === 'walk' && scout.dir === -1 && g.skills.turner === 1) { g.assign(0, 'turner'); g.assign(0, 'floater'); }
+      once(g, 'digger', 1, w => w.id > 0 && w.state === 'walk' && w.x === 160 && w.y === 180);
+      once(g, 'builder', 1, w => w.id === 0 && w.state === 'walk' && w.dir === 1 && w.y === 300 && w.x >= 294 && w.x <= 298);
+      if (g.skills.builder === 0) once(g, 'climber', 1, w => w.id === 0 && w.state === 'walk' && w.dir === 1 && w.y < 300 && w.x > 320);
+      // Smash out of the shaft once the stair stands, so the crowd cannot overtake its builder.
+      if (g.skills.builder === 0 && !g.lemmings.some(w => w.state === 'builder'))
+        once(g, 'basher', 2, w => w.state === 'walk' && w.dir === 1 && w.y === 270 && w.x >= 155 && w.x <= 165);
+      if (g.openGates.size) once(g, 'basher', 1, w => w.state === 'walk' && w.dir === 1 && w.y === 272 && w.x >= 372 && w.x < 380); },
+  ],
 };

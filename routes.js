@@ -105,4 +105,10 @@ export const ROUTES = {
     { name: 'An athlete zig-zags up while the crowd burrows down and waits behind the rock, then smash it', saved: 10,
       inputs: [[15, 'assign', 0, 'climber'], [15, 'assign', 0, 'floater'], [103, 'assign', 1, 'digger'], [1229, 'assign', 0, 'builder'], [1517, 'assign', 0, 'turner'], [1517, 'assign', 0, 'builder'], [1805, 'assign', 4, 'basher']] },
   ],
+  'hop-to-it': [
+    { name: 'Tunnel through the window in the steel, smash off the cliff, hold the pool while a stair grows, jump onto the switch, smash the ridge', saved: 9,
+      inputs: [[215, 'assign', 0, 'miner'], [675, 'assign', 6, 'basher'], [838, 'assign', 6, 'builder'], [838, 'assign', 3, 'blocker'], [1258, 'assign', 6, 'jumper'], [1291, 'assign', 3, 'walker'], [1385, 'assign', 1, 'basher']] },
+    { name: 'An athlete floats down early, stairs the pool, and climbs to the switch while the crowd burrows and waits, then smash out twice', saved: 10,
+      inputs: [[28, 'assign', 0, 'turner'], [28, 'assign', 0, 'floater'], [143, 'assign', 1, 'digger'], [200, 'assign', 0, 'builder'], [470, 'assign', 3, 'basher'], [636, 'assign', 0, 'climber'], [966, 'assign', 9, 'basher']] },
+  ],
 };
