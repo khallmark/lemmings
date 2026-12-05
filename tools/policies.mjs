@@ -376,4 +376,24 @@ export const policies = {
         once(g, 'miner', 1, w => w.state === 'walk' && w.dir === 1 && w.y === 186 && w.x >= 1078 && w.x <= 1082); },
     ];
   })(),
+  'against-the-tide': (() => {
+    const scout = g => {
+      if (g.lemmings[0]?.alive && !g.lemmings[0].swimmer) g.assign(0, 'swimmer');
+      once(g, 'turner', 1, w => w.id === 0 && w.state === 'swim' && w.dir === 1);
+      once(g, 'runner', 2, w => w.id === 0 && w.state === 'swim' && w.dir === -1); };
+    const breach = g => once(g, 'jumper', 1, w => w.id === 0 && w.state === 'swim' && w.dir === -1 && w.x >= 120 && w.x <= 126);
+    const stairs = g => { once(g, 'builder', 2, w => w.id === 1 && w.state === 'walk' && w.dir === 1 && w.y === 290 && w.x >= 416 && w.x <= 419);
+      once(g, 'builder', 1, w => w.id === 1 && w.state === 'walk' && w.y < 290); };
+    const built = g => g.skills.builder === 0 && !g.lemmings.some(w => w.state === 'builder');
+    const stop = g => once(g, 'blocker', 1, w => w.id > 1 && w.state === 'walk' && w.dir === 1 && w.y === 195 && w.x >= 284 && w.x <= 290);
+    return [
+      g => { scout(g); breach(g); stairs(g); stop(g); if (built(g)) once(g, 'walker', 1, w => w.state === 'blocker'); },
+      g => { scout(g); stairs(g);
+        if (g.lemmings[0]?.alive && g.lemmings[0].state === 'swim' && g.lemmings[0].dir === -1 && g.lemmings[0].x < 200 && !g.lemmings[0].climber) g.assign(0, 'climber');
+        once(g, 'digger', 1, w => w.id > 1 && w.state === 'walk' && w.dir === 1 && w.y === 195 && w.x >= 281 && w.x <= 285);
+        if (built(g)) once(g, 'basher', 1, w => w.state === 'walk' && w.dir === 1 && w.y >= 223 && w.y <= 228 && w.x < 295); },
+      g => { scout(g); breach(g); stairs(g); stop(g);
+        if (built(g)) once(g, 'miner', 1, w => w.state === 'walk' && w.dir === 1 && w.y === 195 && w.x >= 236 && w.x <= 242); },
+    ];
+  })(),
 };

@@ -46,6 +46,7 @@ export const INTRODUCTIONS = {
   'element:portals': { title: 'Portals', icon: '◎', copy: 'Step, fall, or dig into a blue ring and you come out of its gold ring, still facing the same way. A ring can hang in midair.' },
   'combo:jumper+springs': { title: 'Super bounce', icon: '⥣⤴', copy: 'Give a Jumper to a gnome a spring has just thrown and it flies twice as high: about 110 px.' },
   'skill:runner': { title: 'Runner', icon: '»', copy: 'Twice as fast on its feet. A Runner overtakes the crowd and finishes a slow job before they reach it. One per gnome.' },
+  'combo:runner+swimmer': { title: 'Sprint swim', icon: '»≈', copy: 'A Runner swims twice as fast: it makes headway against a current that stalls any other swimmer, and gets twice as far on one breath.' },
   'combo:builder+turner': { title: 'Zig-zag stairs', icon: '⌁↶', copy: 'A stair that hits a wall turns back. Build again the other way and a narrow shaft becomes a staircase.' },
 };
 
@@ -354,5 +355,20 @@ export const LEVELS = [
       // Lips on both sides of the ledge knock Scalers back, so the ledge is a dead end.
       [1410, 236, 16, 6, 2], [1270, 236, 8, 5, 2]],
     crystals: [[64, 202]], requiredCrystals: 1,
+  },
+  {
+    id: 'against-the-tide', chapter: 4, introduces: { type: 'combo', id: 'runner+swimmer' },
+    name: 'Against the Tide', theme: 'The millrace', difficulty: 'New combo',
+    hint: 'The gate on the plateau opens from a switch in a cavern upstream, under the cliff: the river runs east, and only a Runner-Swimmer beats the current under the rock. Drop a Swimmer into the chasm, turn it upstream, and lift it onto the high switch porch. It can ride the river home afterwards. Meanwhile someone must build two stairs over the chasm, one from the end of the other, while the crowd waits on the cliff.',
+    width: 1040, total: 12, need: 10, time: 240, spawn: [262, 150], exit: [960, 316],
+    // Drifters carry one gnome each and have no job here; they rest this level.
+    skills: { digger: 1, basher: 1, builder: 2, blocker: 1, walker: 1, floater: 0, climber: 1, turner: 1, miner: 1, jumper: 1, swimmer: 1, runner: 2 },
+    rests: ['floater'],
+    terrain: [[30, 0, 14, 440, 2], [1026, 0, 14, 440, 2], [44, 195, 256, 245], [230, 226, 70, 8, 2],
+      // The switch cavern under the cliff, its porch 40 px above the water, and the flooded passage out to the river.
+      [60, 230, 140, 50, 0], [100, 280, 100, 80, 0], [200, 320, 100, 40, 0], [44, 360, 856, 80],
+      [300, 290, 120, 20], [612, 226, 288, 74], [900, 316, 126, 124]],
+    water: [[100, 320, 800, 40, 1]],
+    gates: [{ rect: [860, 176, 12, 50], switch: [80, 280] }],
   },
 ];

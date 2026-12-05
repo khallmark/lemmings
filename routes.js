@@ -167,4 +167,12 @@ export const ROUTES = {
     { name: 'Hold the cliff as in the second route; a crowd gnome bouncing west hops onto the pillar, and a Tunneler ramps the crowd down into home', saved: 12,
       inputs: [[534, 'assign', 0, 'builder'], [561, 'assign', 1, 'blocker'], [866, 'assign', 0, 'builder'], [1094, 'assign', 2, 'jumper'], [1154, 'assign', 1, 'walker'], [1360, 'assign', 0, 'miner']] },
   ],
+  'against-the-tide': [
+    { name: 'The first gnome swims: drop it in the chasm, turn it upstream, make it a Runner to beat the current under the cliff, and breach onto the switch porch. The second builds two stairs over the chasm while a Stopper holds the cliff; a Walker frees it', saved: 12,
+      inputs: [[15, 'assign', 0, 'swimmer'], [143, 'assign', 2, 'blocker'], [229, 'assign', 0, 'turner'], [229, 'assign', 0, 'runner'], [256, 'assign', 1, 'builder'], [544, 'assign', 1, 'builder'], [818, 'assign', 0, 'jumper'], [832, 'assign', 2, 'walker']] },
+    { name: 'Sprint swim as in the first route, but a Scaler climbs out onto the porch; the crowd waits in a Burrower pit and smashes out once the stairs are up', saved: 12,
+      inputs: [[15, 'assign', 0, 'swimmer'], [140, 'assign', 2, 'digger'], [229, 'assign', 0, 'turner'], [229, 'assign', 0, 'runner'], [256, 'assign', 1, 'builder'], [544, 'assign', 1, 'builder'], [672, 'assign', 0, 'climber'], [832, 'assign', 2, 'basher']] },
+    { name: 'Sprint swim and breach as in the first route; hold the cliff with a Stopper, then tunnel under it', saved: 12,
+      inputs: [[15, 'assign', 0, 'swimmer'], [143, 'assign', 2, 'blocker'], [229, 'assign', 0, 'turner'], [229, 'assign', 0, 'runner'], [256, 'assign', 1, 'builder'], [544, 'assign', 1, 'builder'], [818, 'assign', 0, 'jumper'], [865, 'assign', 9, 'miner']] },
+  ],
 };
