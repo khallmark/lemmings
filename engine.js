@@ -5,7 +5,7 @@ export const SAFE_FALL = 100;
 // Ticks a Swimmer can stay under rock: 8 s.
 export const BREATH = 240;
 // Bump when a rule change would make old replays play out differently.
-export const ENGINE_VERSION = 8;
+export const ENGINE_VERSION = 9;
 
 // Ticks per action for each job. A walker moves 1 px every tick (30 px/s), so
 // every job is slower than the crowd: anyone behind catches up with the gnome
@@ -104,7 +104,7 @@ export class Game {
       if (w.state === 'walk' || !this.at(w.x, w.y)) return false;
       w.state = 'walk';
     } else if (skill === 'turner') {
-      if (w.state !== 'walk') return false;
+      if (w.state !== 'walk' && w.state !== 'swim') return false;
       w.dir *= -1;
     } else if (skill === 'jumper') {
       // A Swimmer in open water breaches: it leaps from the surface like a Jumper from the ground.
@@ -395,6 +395,12 @@ export class Game {
       }
       if (w.climber && this.at(nx, w.y)) { w.y = surface - 1; w.state = 'climb'; return; }
       w.dir *= -1;
+    }
+    // A current carries swimmers at their own stroke, so they stall against it and race along with it.
+    const flow = water[4];
+    if (flow && w.state === 'swim' && this.tick % STRIDE.swim[1] === 0) {
+      const nx = w.x + flow * 3;
+      if (wet(nx, w.y) && wet(nx, w.y - 4)) w.x += flow;
     }
   }
 

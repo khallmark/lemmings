@@ -293,4 +293,21 @@ export const policies = {
       once(g, 'blocker', 1, w => w.id > 0 && w.state === 'walk' && w.dir === 1 && w.y === 195 && w.x >= 284 && w.x <= 290);
       if (g.skills.builder === 0 && !g.lemmings.some(w => w.state === 'builder')) once(g, 'miner', 1, w => w.state === 'walk' && w.dir === 1 && w.y === 195 && w.x >= 236 && w.x <= 242); },
   ],
+  undertow: [
+    g => { const scout = g.lemmings[0];
+      if (scout?.alive && scout.state === 'walk' && !scout.swimmer) g.assign(0, 'swimmer');
+      once(g, 'turner', 1, w => w.id === 0 && w.state === 'swim' && w.dir === -1);
+      once(g, 'jumper', 2, w => w.id === 0 && w.state === 'swim' && w.dir === -1 && w.x >= 816);
+      once(g, 'blocker', 1, w => w.id > 0 && w.state === 'walk' && w.dir === -1 && w.y === 150 && w.x >= 112 && w.x <= 118);
+      once(g, 'digger', 1, w => w.state === 'walk' && w.y === 200 && w.x >= 677 && w.x <= 681);
+      once(g, 'walker', 1, w => w.state === 'digger' && w.y >= 240); },
+    g => { const scout = g.lemmings[0];
+      if (scout?.alive && scout.state === 'walk' && !scout.swimmer) g.assign(0, 'swimmer');
+      once(g, 'turner', 1, w => w.id === 0 && w.state === 'swim' && w.dir === -1);
+      once(g, 'jumper', 2, w => w.id === 0 && w.state === 'swim' && w.dir === -1 && w.x >= 816);
+      once(g, 'builder', 1, w => w.id > 0 && w.state === 'walk' && w.dir === -1 && w.y === 150 && w.x <= 106);
+      once(g, 'miner', 1, w => w.state === 'walk' && w.dir === 1 && w.y === 200 && w.x >= 562 && w.x <= 566);
+      if (g.skills.miner === 0 && !g.lemmings.some(w => w.state === 'miner'))
+        once(g, 'basher', 1, w => w.state === 'walk' && w.dir === 1 && w.y >= 243 && w.y <= 245 && w.x >= 650); },
+  ],
 };

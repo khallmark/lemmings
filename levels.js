@@ -8,7 +8,7 @@ export const SKILLS = [
   { id: 'walker', name: 'Walker', icon: '↦', help: 'Cancels any job right away: frees a Stopper, or ends a shaft, tunnel, or stair at the length you want.', pace: 'Pace: instant.' },
   { id: 'floater', name: 'Drifter', icon: '☂', help: 'Opens a parachute on long falls, so no fall is fatal. Can be assigned in midair. Wind pushes parachutes.', pace: 'Pace: falls at a quarter of the usual speed.' },
   { id: 'climber', name: 'Scaler', icon: '↟', help: 'Climbs any vertical wall, steel included. An overhang knocks it off.', pace: 'Pace: climbs at a third of walking speed.' },
-  { id: 'turner', name: 'Turner', icon: '↶', help: 'Turns one walking gnome around.', pace: 'Pace: instant.' },
+  { id: 'turner', name: 'Turner', icon: '↶', help: 'Turns one walking or swimming gnome around.', pace: 'Pace: instant.' },
   { id: 'miner', name: 'Tunneler', icon: '⤵', help: 'Digs a ramp down and forward, so the crowd walks down instead of falling.', pace: 'Pace: two fifths of walking speed.' },
   { id: 'jumper', name: 'Jumper', icon: '⤴', help: 'Leaps about 80 px forward from solid footing.', pace: 'Pace: twice walking speed in the air.' },
   { id: 'swimmer', name: 'Swimmer', icon: '≈', help: 'Dives in and swims under the surface. Slips under rock on one breath (about 120 px) and climbs out onto low banks. No help against lava or long falls.', pace: 'Pace: swims 15 px/s, half walking speed.' },
@@ -42,6 +42,7 @@ export const INTRODUCTIONS = {
   'combo:climber+jumper': { title: 'Wall catch', icon: '↟⤴', copy: 'A Scaler that leaps into a wall grabs it and climbs. It is the only way onto a sheer cliff with no ledge at its foot.' },
   'skill:swimmer': { title: 'Swimmer', icon: '≈', copy: 'Dives in and swims below the surface, slipping under rock for one breath of about 120 px. Climbs out onto low banks. One per gnome.' },
   'combo:jumper+swimmer': { title: 'Breach', icon: '≈⤴', copy: 'Give a Swimmer in open water a Jumper and it leaps from the surface, onto a bank up to about 50 px high.' },
+  'element:currents': { title: 'Currents', icon: '«', copy: 'Arrows in the water mark a current. It pushes swimmers as fast as they swim: against it they hold still, with it they go twice as fast. Swimmers keep facing the way they fell in, but a Turner works in the water too.' },
   'combo:builder+turner': { title: 'Zig-zag stairs', icon: '⌁↶', copy: 'A stair that hits a wall turns back. Build again the other way and a narrow shaft becomes a staircase.' },
 };
 
@@ -287,5 +288,19 @@ export const LEVELS = [
     terrain: [[30, 0, 14, 440, 2], [916, 0, 14, 440, 2], [44, 195, 256, 245], [230, 226, 70, 214, 2],
       [300, 300, 20, 140], [300, 380, 616, 60], [393, 255, 122, 125]],
     water: [[320, 300, 596, 80]],
+  },
+  {
+    id: 'undertow', chapter: 3, introduces: { type: 'element', id: 'currents' },
+    name: 'Undertow', theme: 'The river cave', difficulty: 'New element',
+    hint: 'The river runs east, under the deck and through 190 px of flooded rock: too far for one breath in still water, easy with the current. Step a Swimmer off the west end, turn it downstream, and let the river carry it to the far wall. Stalled against the current there, it can breach onto the switch porch at the mouth of the home cave. Keep everyone else off that west end. Past the gate, the crowd reaches the cave from the rock above it: burrow down beside it and stop in time, or ramp down onto the steel shelf and smash across.',
+    total: 10, need: 8, time: 240, spawn: [440, 100], direction: -1, exit: [720, 244],
+    // Drifters and Scalers carry one gnome each and have no job here; they rest this level.
+    skills: { digger: 1, basher: 1, builder: 1, blocker: 1, walker: 1, floater: 0, climber: 0, turner: 1, miner: 1, jumper: 2, swimmer: 2 },
+    rests: ['floater', 'climber'],
+    terrain: [[30, 0, 14, 440, 2], [916, 0, 14, 440, 2], [104, 150, 396, 30], [44, 120, 48, 60, 2], [440, 70, 60, 20, 2], [500, 150, 60, 50],
+      [560, 200, 190, 112], [560, 244, 103, 8, 2], [663, 200, 6, 25, 2], [689, 215, 61, 10, 2], [682, 225, 68, 19, 0], [750, 150, 10, 50, 2],
+      [44, 350, 872, 90], [750, 244, 42, 4, 2], [830, 200, 86, 150, 2]],
+    water: [[44, 300, 786, 50, 1]],
+    gates: [{ rect: [490, 90, 10, 60], switch: [772, 244] }],
   },
 ];

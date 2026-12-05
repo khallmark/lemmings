@@ -161,6 +161,17 @@ export class Renderer {
       for (let px = x; px < x + width; px += 12) c.fillRect(px, y + Math.sin((px + time * 2) / 15) * 2, 8, 2);
       c.font = '9px monospace'; c.textAlign = 'center'; c.fillText('WATER', x + width / 2, y + 20);
     }
+    for (const [x, y, width, height, flow] of game.level.water || []) {
+      if (!flow) continue;
+      c.fillStyle = '#c8f3f8'; c.font = '11px monospace'; c.textAlign = 'center';
+      const arrow = flow > 0 ? '»' : '«';
+      for (let px = x + 20; px < x + width - 10; px += 40) {
+        const drift = ((flow * time * 0.5) % 40 + 40) % 40;
+        const ax = x + 10 + ((px - x - 10 + drift) % (width - 20));
+        if (!game.at(ax, y + height / 2)) c.fillText(arrow, ax, y + Math.min(height - 4, 34));
+      }
+      c.font = '9px monospace'; c.fillText(`CURRENT ${flow > 0 ? '→' : '←'}`, x + width / 2, y + Math.min(height - 2, 46));
+    }
     for (const [x, y, width, direction] of game.level.conveyors || []) {
       for (let px = x; px < x + width; px++) if (game.at(px, y)) {
         const tread = ((px - direction * time) % 16 + 16) % 16;

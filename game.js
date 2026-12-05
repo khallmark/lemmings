@@ -264,7 +264,7 @@ function scoresDialog() {
 
 function help() {
   const mechanics = {
-    water: 'Deep water drowns anyone who cannot swim. A Drifter does not help.',
+    water: 'Deep water drowns anyone who cannot swim. A Drifter does not help. Swimmers slip under rock on one breath, and a current (marked « or ») pushes them at their own stroke: they stall against it and race along with it.',
     portals: 'Enter the blue portal to emerge at its matching orange exit.',
     gates: 'Walk onto the numbered pressure switch to open its gate permanently.',
     springs: 'Gold spring pads launch walkers across short gaps without spending a skill.',

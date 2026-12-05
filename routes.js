@@ -137,4 +137,10 @@ export const ROUTES = {
     { name: 'Leap a Swimmer off the cliff and make it a Scaler at the stack; stair back while a Stopper holds the cliff, then tunnel under the Stopper so it falls in and follows', saved: 10,
       inputs: [[33, 'assign', 0, 'swimmer'], [185, 'assign', 0, 'jumper'], [252, 'assign', 1, 'blocker'], [325, 'assign', 0, 'climber'], [493, 'assign', 0, 'turner'], [507, 'assign', 0, 'builder'], [795, 'assign', 4, 'miner']] },
   ],
+  'undertow': [
+    { name: 'Step a Swimmer into the river, turn it downstream through the flooded rock, and breach from the far wall onto the switch porch; a Stopper holds the west end; burrow beside the cave and stop the Burrower at its floor', saved: 9,
+      inputs: [[32, 'assign', 0, 'swimmer'], [399, 'assign', 1, 'blocker'], [407, 'assign', 0, 'turner'], [1138, 'assign', 0, 'jumper'], [1717, 'assign', 2, 'digger'], [1815, 'assign', 2, 'walker']] },
+    { name: 'The same scout; stair over the west end to the pillar; ramp down onto the steel shelf and smash across into the cave', saved: 10,
+      inputs: [[32, 'assign', 0, 'swimmer'], [407, 'assign', 0, 'turner'], [411, 'assign', 1, 'builder'], [1138, 'assign', 0, 'jumper'], [1267, 'assign', 9, 'miner'], [1672, 'assign', 9, 'basher']] },
+  ],
 };

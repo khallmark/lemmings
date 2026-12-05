@@ -307,6 +307,21 @@ test('a Swimmer given a Jumper breaches onto a bank too high to climb out onto',
   assert.equal(under.assign(0, 'jumper'), false, 'no breach from under rock');
 });
 
+test('a current holds swimmers against it and doubles their speed with it', () => {
+  const crossing = flow => {
+    const g = world({ exit: [600, 300], water: [[200, 300, 240, 60, flow]], skills: { swimmer: 1 },
+      terrain: [[0, 300, 200, 140], [200, 360, 240, 80], [440, 300, 520, 140]] });
+    g.assign(0, 'swimmer');
+    while (g.lemmings[0].state !== 'swim') g.update();
+    const from = g.lemmings[0].x;
+    ticks(g, 240);
+    return g.lemmings[0].x - from;
+  };
+  assert.ok(Math.abs(crossing(-1)) <= 2, 'stalls against a current');
+  const still = crossing(0), along = crossing(1);
+  assert.ok(along >= 2 * still - 4 && along <= 2 * still + 4, `${along} px with the current, ${still} px in still water`);
+});
+
 test('a stair that ends a few pixels short of a ledge still carries walkers onto it', () => {
   for (const gap of [1, 2, 4]) {
     const probe = world({ skills: { builder: 1 } });
