@@ -190,4 +190,15 @@ export const LEVELS = [
       [260, 256, 14, 40], [800, 264, 116, 32], [916, 180, 14, 84, 2]],
     crystals: [[120, 288]], requiredCrystals: 1,
   },
+  {
+    id: 'scenic-route', chapter: 2, introduces: { type: 'skill', id: 'miner' },
+    name: 'The Scenic Route', theme: 'The overhang', difficulty: 'New skill',
+    hint: 'Any shaft east of the cave drops the crowd 180 px. A Tunneler ramp walks them down through the overhang instead, but a scout must fetch the crystal on the western floor. Or burrow into the crystal cave, burrow again to the valley floor, and smash out. Either way, a slow stair crosses the pool.',
+    total: 10, need: 7, time: 300, spawn: [222, 120], exit: [870, 310],
+    skills: { digger: 3, basher: 2, builder: 2, blocker: 2, walker: 3, floater: 2, climber: 2, turner: 2, miner: 2 },
+    terrain: [[30, 0, 14, 330, 2], [44, 330, 156, 110], [200, 150, 400, 100], [200, 120, 10, 30, 2], [200, 250, 160, 190],
+      [220, 190, 80, 30, 0], [360, 330, 300, 110], [660, 370, 84, 70], [744, 310, 186, 130], [916, 250, 14, 60, 2]],
+    water: [[660, 332, 84, 38]],
+    crystals: [[120, 322], [260, 212]], requiredCrystals: 1,
+  },
 ];

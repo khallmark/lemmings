@@ -1,6 +1,8 @@
 // Scripted player policies for each level's documented routes, keyed by level id.
 // Each policy is called before every tick with the game; it may only call public inputs.
 const first = (g, test) => g.lemmings.find(w => w.alive && test(w));
+// The matching gnome furthest along in its direction of travel.
+const leader = (g, test) => g.lemmings.filter(w => w.alive && test(w)).sort((a, b) => b.x * b.dir - a.x * a.dir)[0];
 const once = (g, skill, count, test) => {
   const w = first(g, test);
   if (w && g.skills[skill] === count) g.assign(w.id, skill);
@@ -153,5 +155,23 @@ export const policies = {
       once(g, 'basher', 2, w => w.state === 'walk' && w.dir === 1 && w.x >= 250 && w.x <= 256 && w.y === 296);
       if (g.released === g.level.total && g.lemmings.every(w => !w.alive || w.state === 'blocker' || w.y >= 280)) once(g, 'walker', 2, w => w.state === 'blocker');
       once(g, 'builder', 2, w => w.state === 'walk' && w.dir === 1 && w.x === 700 && w.y === 296); },
+  ],
+  'scenic-route': [
+    g => { const scout = g.lemmings[1];
+      if (scout?.alive && !scout.climber) { g.assign(1, 'climber'); g.assign(1, 'floater'); }
+      once(g, 'turner', 2, w => w.id === 1 && w.state === 'walk' && w.dir === 1 && w.x === 230 && w.y === 150);
+      once(g, 'miner', 2, w => w.state === 'walk' && w.dir === 1 && w.x === 240 && w.y === 150);
+      once(g, 'builder', 2, w => w.state === 'walk' && w.dir === 1 && w.x === 650 && w.y === 330);
+      const rear = leader(g, w => w.state === 'walk' && w.dir === 1 && w.x >= 560 && w.x <= 646 && w.y === 330);
+      if (g.skills.builder === 1 && rear && g.skills.blocker === 2) g.assign(rear.id, 'blocker');
+      if (g.skills.blocker === 1 && !g.lemmings.some(w => w.alive && w.state === 'builder')) once(g, 'walker', 3, w => w.state === 'blocker'); },
+    g => { once(g, 'digger', 3, w => w.state === 'walk' && w.dir === 1 && w.x === 260 && w.y === 150);
+      if (g.released === g.level.total && g.lemmings.every(w => !w.alive || w.y >= 220)) once(g, 'digger', 2, w => w.state === 'walk' && w.x === 240 && w.y === 220);
+      once(g, 'walker', 3, w => w.state === 'digger' && w.y >= 328);
+      if (g.skills.walker === 2) once(g, 'basher', 2, w => w.state === 'walk' && w.dir === 1 && w.y === 328 && w.x < 260);
+      once(g, 'builder', 2, w => w.state === 'walk' && w.dir === 1 && w.x === 650 && w.y === 330);
+      const rear = leader(g, w => w.state === 'walk' && w.dir === 1 && w.x >= 560 && w.x <= 646 && w.y === 330);
+      if (g.skills.builder === 1 && rear && g.skills.blocker === 2) g.assign(rear.id, 'blocker');
+      if (g.skills.blocker === 1 && !g.lemmings.some(w => w.alive && w.state === 'builder')) once(g, 'walker', 2, w => w.state === 'blocker'); },
   ],
 };

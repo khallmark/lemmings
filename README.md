@@ -12,7 +12,7 @@ the game. No build step, backend, or JavaScript dependencies required.
 The campaign is being rebuilt chapter by chapter from the game bible. Chapter 1,
 *Mosslight Hollow*, is playable: eight levels introducing the Burrower, Smasher,
 steel, Stacker, Stopper, Walker, water, and Drifter. Chapter 2 has begun with
-wind, the Scaler, elevators, the Scaler + Drifter athlete, crystals, and the Turner. Each level has at least two documented solutions that use
+wind, the Scaler, elevators, the Scaler + Drifter athlete, crystals, the Turner, and the Tunneler. Each level has at least two documented solutions that use
 different skills.
 
 ## Play the game

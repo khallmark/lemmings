@@ -87,4 +87,10 @@ export const ROUTES = {
     { name: 'A Stopper turns everyone west, burrow down to the crystal, smash out, stair up to home', saved: 10,
       inputs: [[228, 'assign', 0, 'blocker'], [523, 'assign', 1, 'digger'], [638, 'assign', 2, 'basher'], [899, 'assign', 0, 'walker'], [1136, 'assign', 2, 'builder']] },
   ],
+  'scenic-route': [
+    { name: 'A Tunneler ramp under the overhang, an athlete scout for the crystal, a held stair over the pool', saved: 10,
+      inputs: [[46, 'assign', 0, 'miner'], [60, 'assign', 1, 'climber'], [60, 'assign', 1, 'floater'], [85, 'assign', 1, 'turner'], [780, 'assign', 0, 'builder'], [780, 'assign', 7, 'blocker'], [1068, 'assign', 7, 'walker']] },
+    { name: 'Burrow into the crystal cave, burrow to the valley, smash out, a held stair over the pool', saved: 10,
+      inputs: [[66, 'assign', 0, 'digger'], [485, 'assign', 6, 'digger'], [737, 'assign', 6, 'walker'], [737, 'assign', 6, 'basher'], [1475, 'assign', 9, 'builder'], [1475, 'assign', 6, 'blocker'], [1763, 'assign', 6, 'walker']] },
+  ],
 };
