@@ -11,7 +11,7 @@ export const SKILLS = [
   { id: 'turner', name: 'Turner', icon: '↶', help: 'Turns one walking gnome around.', pace: 'Pace: instant.' },
   { id: 'miner', name: 'Tunneler', icon: '⤵', help: 'Digs a ramp down and forward, so the crowd walks down instead of falling.', pace: 'Pace: two fifths of walking speed.' },
   { id: 'jumper', name: 'Jumper', icon: '⤴', help: 'Leaps about 80 px forward from solid footing.', pace: 'Pace: twice walking speed in the air.' },
-  { id: 'swimmer', name: 'Swimmer', icon: '≈', help: 'Swims through water. Does not protect against lava or long falls.', pace: 'Pace: swims at half walking speed.' },
+  { id: 'swimmer', name: 'Swimmer', icon: '≈', help: 'Dives in and swims under the surface. Slips under rock on one breath (about 120 px) and climbs out onto low banks. No help against lava or long falls.', pace: 'Pace: swims 15 px/s, half walking speed.' },
   { id: 'runner', name: 'Runner', icon: '»', help: 'Permanently doubles walking, climbing, and swimming speed. Jobs and timers keep their normal pace.', pace: 'Pace: twice as fast walking, climbing, and swimming.' },
   { id: 'bomber', name: 'Boomer', icon: '✹', help: 'Explodes after 3 seconds, clearing nearby earth. Steel survives.', pace: 'Pace: a 3 s fuse.' },
   { id: 'platformer', name: 'Platformer', icon: '━', help: 'Lays a flat 96 px bridge. Fits under low ceilings where stairs cannot.', pace: 'Pace: three fifths of walking speed.' },
@@ -40,6 +40,7 @@ export const INTRODUCTIONS = {
   'skill:jumper': { title: 'Jumper', icon: '⤴', copy: 'One leap, about 80 px forward and 55 px up, from solid footing. It lifts one gnome where a stair is too short, and it sails over a Stopper.' },
   'element:springs': { title: 'Springs', icon: '⥣', copy: 'A gold pad throws whoever walks onto it into a free leap, the way they are facing. Next to a wall it throws them straight back.' },
   'combo:climber+jumper': { title: 'Wall catch', icon: '↟⤴', copy: 'A Scaler that leaps into a wall grabs it and climbs. It is the only way onto a sheer cliff with no ledge at its foot.' },
+  'skill:swimmer': { title: 'Swimmer', icon: '≈', copy: 'Dives in and swims below the surface, slipping under rock for one breath of about 120 px. Climbs out onto low banks. One per gnome.' },
   'combo:builder+turner': { title: 'Zig-zag stairs', icon: '⌁↶', copy: 'A stair that hits a wall turns back. Build again the other way and a narrow shaft becomes a staircase.' },
 };
 
@@ -261,5 +262,19 @@ export const LEVELS = [
     terrain: [[30, 0, 14, 440, 2], [44, 250, 356, 190], [400, 390, 110, 50], [510, 120, 20, 220, 2], [530, 120, 400, 220],
       [510, 390, 350, 50], [750, 120, 20, 220, 0], [501, 320, 9, 10, 2]],
     gates: [{ rect: [510, 340, 16, 50], switch: [600, 120] }],
+  },
+  {
+    id: 'deep-end', chapter: 3, introduces: { type: 'skill', id: 'swimmer' },
+    name: 'The Deep End', theme: 'The sunken stair', difficulty: 'New skill',
+    hint: 'The crowd paces the deck behind its rock wall. Home is in the tunnel below. A switch at the far end of the tunnel opens a trapdoor down to it: send one gnome over the wall, across the lake, and back along the tunnel. Or smash out, hold the shore, stair onto the west ledge, and burrow down the only earth in the steel. That column runs to the bottom of the world: stop the Burrower once it reaches the tunnel.',
+    total: 10, need: 8, time: 300, spawn: [120, 180], exit: [650, 370],
+    // Scalers carry one gnome each and have no job here; they rest this level.
+    skills: { digger: 1, basher: 1, builder: 1, blocker: 1, walker: 1, floater: 1, climber: 0, turner: 1, miner: 1, jumper: 2, swimmer: 2 },
+    rests: ['climber'],
+    terrain: [[30, 0, 14, 440, 2], [44, 210, 276, 30], [290, 170, 30, 40], [44, 300, 186, 5], [260, 300, 100, 5], [44, 305, 6, 40, 2], [50, 305, 30, 40], [50, 345, 22, 25],
+      [80, 305, 150, 40, 2], [260, 305, 100, 40, 2], [44, 270, 50, 30], [44, 370, 886, 70], [360, 330, 200, 15],
+      [350, 250, 210, 10, 2], [560, 300, 370, 45], [760, 300, 20, 45, 0], [820, 345, 110, 95, 0], [916, 120, 14, 180, 2]],
+    water: [[360, 300, 200, 30]],
+    gates: [{ rect: [230, 300, 30, 5], switch: [735, 370] }],
   },
 ];

@@ -2,8 +2,10 @@ export const WIDTH = 960;
 export const HEIGHT = 440;
 export const TICK_RATE = 30;
 export const SAFE_FALL = 100;
+// Ticks a Swimmer can stay under rock: 8 s.
+export const BREATH = 240;
 // Bump when a rule change would make old replays play out differently.
-export const ENGINE_VERSION = 6;
+export const ENGINE_VERSION = 7;
 
 // Ticks per action for each job. A walker moves 1 px every tick (30 px/s), so
 // every job is slower than the crowd: anyone behind catches up with the gnome
@@ -252,15 +254,7 @@ export class Game {
 
     const water = (this.level.water || []).find(([x, y, width, height]) =>
       w.x >= x && w.x < x + width && w.y >= y && w.y < y + height);
-    if (water) {
-      if (!w.swimmer) { this.finish(w); return; }
-      w.state = 'swim'; w.y = water[1]; w.fall = 0; w.vy = 0;
-      for (let i = this.stride(w, 'swim'); i > 0; i--) {
-        if (this.at(w.x + w.dir * 2, w.y - 8)) w.dir *= -1;
-        else w.x += w.dir;
-      }
-      return;
-    }
+    if (water) { this.swim(w, water); return; }
     if (w.state === 'swim') w.state = 'walk';
 
     if (w.state === 'walk' && this.at(w.x, w.y) && (this.level.springs || []).some(([x, y]) => Math.abs(w.x - x) < 5 && Math.abs(w.y - y) < 5)) {
@@ -358,6 +352,44 @@ export class Game {
     let end = start;
     while (end < start + 8 && !this.at(w.x + w.dir * end, w.y)) end++;
     if (end > start && end < start + 8) this.paint(w.dir > 0 ? w.x + start : w.x - end + 1, w.y, end - start, 2, 3);
+  }
+
+  // A Swimmer sinks to swim depth, slips past underwater rock, holds its breath under it,
+  // and climbs out onto a low bank. Anyone else drowns.
+  swim(w, water) {
+    if (!w.swimmer) { this.finish(w); return; }
+    if (w.state !== 'swim') { w.state = 'swim'; w.breath = BREATH; }
+    w.fall = 0; w.vy = 0;
+    const wet = (x, y) => !this.at(x, y) && (this.level.water || []).some(([wx, wy, ww, wh]) =>
+      x >= wx && x < wx + ww && y >= wy && y < wy + wh);
+    const surface = water[1];
+    let bed = w.y;
+    while (bed < w.y + 60 && !this.at(w.x, bed + 1)) bed++;
+    const depth = Math.min(surface + 14, bed - 1);
+    // Sink toward swim depth, and rise back to it only where the way ahead is open at that height.
+    const ahead = w.x + w.dir * 3;
+    if (depth > w.y && wet(w.x, w.y + 1)) w.y++;
+    else if (depth < w.y && wet(w.x, w.y - 5) && wet(ahead, w.y - 1) && wet(ahead, w.y - 5)) w.y--;
+    // Breath drains only while rock closes the water above.
+    let covered = false;
+    for (let y = w.y - 1; y >= surface - 1 && !covered; y--) covered = !!this.at(w.x, y);
+    w.breath = covered ? w.breath - 1 : BREATH;
+    if (w.breath <= 0) { this.finish(w); return; }
+    for (let i = this.stride(w, 'swim'); i > 0 && w.state === 'swim'; i--) {
+      const nx = w.x + w.dir * 3;
+      if (wet(nx, w.y) && wet(nx, w.y - 4)) { w.x += w.dir; continue; }
+      // Look for open water a little above or below, nearest first.
+      const dy = [...Array(12)].flatMap((_, k) => [-(k + 1), k + 1]).find(d => wet(nx, w.y + d) && wet(nx, w.y + d - 4));
+      if (dy !== undefined) { w.y += Math.sign(dy); continue; }
+      // A bank whose lip is at most 8 px above the surface can be climbed out onto.
+      let lip = surface - 8;
+      while (lip <= w.y && !this.at(nx, lip)) lip++;
+      if (lip <= w.y && !this.at(nx, lip - 1) && lip >= surface - 8) {
+        w.x = nx; w.y = lip; w.state = 'walk'; w.breath = 0; return;
+      }
+      if (w.climber && this.at(nx, w.y)) { w.y = surface - 1; w.state = 'climb'; return; }
+      w.dir *= -1;
+    }
   }
 
   // How many px a climbing or swimming gnome moves this tick.

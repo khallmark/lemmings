@@ -123,4 +123,10 @@ export const ROUTES = {
     { name: 'A scout stairs the chasm and leaps onto the cliff while the crowd waits in a half-dug shaft, then smashes out', saved: 10,
       inputs: [[28, 'assign', 0, 'climber'], [28, 'assign', 0, 'floater'], [272, 'assign', 0, 'builder'], [289, 'assign', 1, 'digger'], [499, 'assign', 1, 'walker'], [560, 'assign', 0, 'jumper'], [835, 'assign', 3, 'basher'], [1282, 'assign', 0, 'turner']] },
   ],
+  'deep-end': [
+    { name: 'Jump a swimmer over the wall and across the lake, turn it back to the tunnel switch, and tunnel the crowd onto the trapdoor', saved: 10,
+      inputs: [[28, 'assign', 0, 'swimmer'], [28, 'assign', 0, 'floater'], [158, 'assign', 0, 'jumper'], [1021, 'assign', 0, 'turner'], [1073, 'assign', 1, 'miner']] },
+    { name: 'Smash out, hold the shore, stair onto the west ledge, burrow down the earth column, and stop the Burrower at the tunnel (the Stopper stays)', saved: 9,
+      inputs: [[188, 'assign', 0, 'basher'], [359, 'assign', 2, 'blocker'], [499, 'assign', 0, 'builder'], [813, 'assign', 0, 'digger'], [1023, 'assign', 0, 'walker']] },
+  ],
 };

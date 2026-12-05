@@ -1,4 +1,4 @@
-import { SAFE_FALL } from './engine.js';
+import { BREATH, SAFE_FALL } from './engine.js';
 import { actor, stamp } from './gnome-art.js';
 
 const noise = (x, y) => ((Math.imul(x + 19, 374761393) ^ Math.imul(y + 37, 668265263)) >>> 0) % 101;
@@ -336,6 +336,11 @@ export class Renderer {
       c.fillRect(-12, 5, 24 * (16 - w.steps) / 16, 3);
     }
     c.restore();
+    if (w.state === 'swim' && w.breath < BREATH) {
+      // Breath left under rock, draining clockwise; red in the last third.
+      c.strokeStyle = w.breath < BREATH / 3 ? '#ff8d91' : '#bfeefc'; c.lineWidth = 2;
+      c.beginPath(); c.arc(x, y - 24, 6, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * w.breath / BREATH); c.stroke();
+    }
     if (w.bomb) { c.fillStyle = '#ffbfab'; c.textAlign = 'center'; c.font = 'bold 11px monospace'; c.fillText(Math.ceil(w.bomb / 30), x, y - 40); }
     else if (w.floater || w.climber) {
       c.fillStyle = '#e2d2ed'; c.fillRect(x - 10, y - 25, 2, 2);

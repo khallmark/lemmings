@@ -258,4 +258,16 @@ export const policies = {
       once(g, 'walker', 1, w => w.state === 'digger' && w.y >= 340);
       if (g.openGates.size) once(g, 'basher', 1, w => w.state === 'walk' && w.dir === 1 && w.y >= 340 && w.x >= 360 && w.x < 400); },
   ],
+  'deep-end': [
+    g => { const scout = g.lemmings[0];
+      if (scout?.alive && scout.state === 'walk' && !scout.swimmer) { g.assign(0, 'swimmer'); g.assign(0, 'floater'); }
+      once(g, 'jumper', 2, w => w.id === 0 && w.state === 'walk' && w.dir === 1 && w.y === 210 && w.x === 250);
+      once(g, 'turner', 1, w => w.id === 0 && w.state === 'walk' && w.dir === 1 && w.y === 370 && w.x > 770);
+      if (g.openGates.size) once(g, 'miner', 1, w => w.id > 0 && w.state === 'walk' && w.dir === 1 && w.y === 210 && w.x >= 160 && w.x <= 166); },
+    g => { once(g, 'basher', 1, w => w.state === 'walk' && w.dir === 1 && w.y === 210 && w.x >= 280 && w.x <= 286);
+      once(g, 'blocker', 1, w => w.state === 'walk' && w.dir === 1 && w.y === 300 && w.x >= 336 && w.x <= 344);
+      once(g, 'builder', 1, w => w.state === 'walk' && w.dir === -1 && w.y === 300 && w.x === 190);
+      once(g, 'digger', 1, w => w.state === 'walk' && w.y === 270 && w.x >= 64 && w.x <= 68);
+      once(g, 'walker', 1, w => w.state === 'digger' && w.y >= 360); },
+  ],
 };

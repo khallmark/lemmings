@@ -268,6 +268,24 @@ test('a jumping Scaler catches the wall across a gap and climbs it; a plain Jump
   assert.equal(run(false), 0);
 });
 
+test('swimmers dive under rock on one breath and climb out onto low banks', () => {
+  // Floor at 300, a pool 60 px deep from x 200 to 440, and home on the far bank.
+  const pool = (extra = [], bank = 300, skills = ['swimmer']) => {
+    const g = world({ exit: [600, bank], water: [[200, 300, 240, 60]], skills: { swimmer: 1, climber: 1 },
+      terrain: [[0, 300, 200, 140], [200, 360, 240, 80], [440, bank, 520, 440 - bank], ...extra] });
+    for (const skill of skills) g.assign(0, skill);
+    ticks(g, 1500);
+    return g;
+  };
+  assert.equal(pool([], 300, []).saved, 0, 'a non-swimmer drowns');
+  assert.equal(pool().saved, 1, 'a swimmer crosses and climbs onto a level bank');
+  // Rock over the pool from x 260, open water beneath it from 320 down.
+  assert.equal(pool([[260, 270, 100, 50]]).saved, 1, 'a 100 px tunnel takes one breath');
+  assert.equal(pool([[260, 270, 170, 50]]).saved, 0, 'a 170 px tunnel is longer than a breath');
+  assert.equal(pool([], 280).saved, 0, 'a bank 20 px above the surface turns a swimmer back');
+  assert.equal(pool([], 280, ['swimmer', 'climber']).saved, 1, 'a Scaler climbs out of it');
+});
+
 test('a stair that ends a few pixels short of a ledge still carries walkers onto it', () => {
   for (const gap of [1, 2, 4]) {
     const probe = world({ skills: { builder: 1 } });
