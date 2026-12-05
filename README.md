@@ -14,7 +14,7 @@ The campaign is being rebuilt chapter by chapter from the game bible. Chapter 1,
 steel, Stacker, Stopper, Walker, water, and Drifter. Chapter 2, *Cloudseed Cliffs*,
 is playable too: wind, the Scaler, elevators, the Scaler + Drifter athlete,
 crystals, the Turner, the Tunneler, switches and gates, and zig-zag stairs.
-Chapter 3, *Tidal Caverns*, has begun with the Jumper. Each level has at least two documented solutions that use
+Chapter 3, *Tidal Caverns*, has begun with the Jumper and springs. Each level has at least two documented solutions that use
 different skills.
 
 ## Play the game

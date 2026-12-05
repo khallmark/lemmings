@@ -38,6 +38,7 @@ export const INTRODUCTIONS = {
   'skill:miner': { title: 'Tunneler', icon: '⤵', copy: 'Digs a ramp down and forward. It is the gentle way down a mountain.' },
   'element:gates': { title: 'Switches & gates', icon: '⊓', copy: 'Step on the switch and the matching gate opens for good. One gnome can open the way for everyone.' },
   'skill:jumper': { title: 'Jumper', icon: '⤴', copy: 'One leap, about 80 px forward and 55 px up, from solid footing. It lifts one gnome where a stair is too short, and it sails over a Stopper.' },
+  'element:springs': { title: 'Springs', icon: '⥣', copy: 'A gold pad throws whoever walks onto it into a free leap, the way they are facing. Next to a wall it throws them straight back.' },
   'combo:builder+turner': { title: 'Zig-zag stairs', icon: '⌁↶', copy: 'A stair that hits a wall turns back. Build again the other way and a narrow shaft becomes a staircase.' },
 };
 
@@ -235,5 +236,19 @@ export const LEVELS = [
       [760, 150, 16, 100, 2], [916, 150, 14, 150, 2]],
     water: [[300, 302, 80, 38]],
     gates: [{ rect: [760, 250, 16, 50], switch: [430, 250] }],
+  },
+  {
+    id: 'springtide', chapter: 3, introduces: { type: 'element', id: 'springs' },
+    name: 'Springtide', theme: 'The spring pools', difficulty: 'New element',
+    hint: 'The spring by the west wall throws the crowd straight back, so they pace the upper shelf until someone breaks the rock. The spring past the pool lifts everyone onto the cliff for free. The crystal is far west under the shelf. Hold the crowd under the shelf while a stair crosses the pool, or jump one gnome over the rock to fetch it and build before the crowd is let down.',
+    total: 10, need: 8, time: 120, spawn: [180, 200], direction: -1, exit: [860, 302],
+    // Drifters and Scalers carry one gnome each and have no job here; they rest this level.
+    skills: { digger: 1, basher: 1, builder: 1, blocker: 1, walker: 1, floater: 0, climber: 0, turner: 1, miner: 2, jumper: 2 },
+    rests: ['floater', 'climber'],
+    terrain: [[30, 0, 14, 440, 2], [44, 230, 296, 20], [300, 205, 40, 25], [44, 302, 556, 138], [420, 302, 60, 40, 0],
+      [600, 252, 330, 188], [760, 172, 16, 80, 2], [700, 272, 180, 30, 0], [916, 120, 14, 132, 2]],
+    water: [[420, 304, 60, 38]],
+    springs: [[70, 230], [555, 302]],
+    crystals: [[70, 302]], requiredCrystals: 1,
   },
 ];

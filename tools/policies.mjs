@@ -225,4 +225,18 @@ export const policies = {
         once(g, 'basher', 2, w => w.state === 'walk' && w.dir === 1 && w.y === 270 && w.x >= 155 && w.x <= 165);
       if (g.openGates.size) once(g, 'basher', 1, w => w.state === 'walk' && w.dir === 1 && w.y === 272 && w.x >= 372 && w.x < 380); },
   ],
+  'springtide': [
+    g => { once(g, 'basher', 1, w => w.state === 'walk' && w.dir === 1 && w.y === 230 && w.x >= 290 && w.x <= 296);
+      once(g, 'builder', 1, w => w.state === 'walk' && w.dir === 1 && w.y === 302 && w.x >= 414 && w.x <= 418);
+      const next = leader(g, w => w.state === 'walk' && w.dir === 1 && w.y === 302 && w.x >= 345 && w.x < 412);
+      if (next && g.skills.blocker === 1 && g.lemmings.some(w => w.state === 'builder')) g.assign(next.id, 'blocker');
+      if (g.skills.builder === 0 && !g.lemmings.some(w => w.state === 'builder') && g.crystals.size) once(g, 'walker', 1, w => w.state === 'blocker');
+      once(g, 'digger', 1, w => w.state === 'walk' && w.y === 252 && w.x >= 726 && w.x <= 734); },
+    g => { once(g, 'jumper', 2, w => w.state === 'walk' && w.dir === 1 && w.y === 230 && w.x === 270);
+      const scout = g.lemmings.find(w => w.state === 'walk' && w.y === 302 && w.dir === 1 && w.x >= 360 && w.x < 400);
+      if (scout && g.skills.jumper === 1 && g.skills.turner === 1) g.assign(scout.id, 'turner');
+      if (g.crystals.size) once(g, 'builder', 1, w => w.state === 'walk' && w.dir === 1 && w.y === 302 && w.x >= 414 && w.x <= 418);
+      if (g.skills.builder === 0 && !g.lemmings.some(w => w.state === 'builder')) once(g, 'miner', 2, w => w.state === 'walk' && w.dir === 1 && w.y === 230 && w.x >= 290 && w.x <= 296);
+      once(g, 'digger', 1, w => w.state === 'walk' && w.y === 252 && w.x >= 726 && w.x <= 734); },
+  ],
 };

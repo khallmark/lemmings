@@ -17,4 +17,5 @@ export const notes = {
   'up-the-chimney': ['Tunnel off the mesa, smash the rock, hold the lip while one gnome zig-zags up', 'An athlete zig-zags up while the crowd burrows down and waits behind the rock, then smash it'],
   'ironroot-ridge': ['Lookout, tunnel off the perch, seven Scalers', 'Lookout, tunnel off the perch, float the lookout down, stairs behind a second lookout, smash the hump'],
   'hop-to-it': ['Tunnel through the window in the steel, smash off the cliff, hold the pool while a stair grows, jump onto the switch, smash the ridge', 'An athlete floats down early, stairs the pool, and climbs to the switch while the crowd burrows and waits, then smash out twice'],
+  'springtide': ['Smash the rock, hold the crowd under the shelf by the crystal while a stair crosses the pool, burrow under the steel', 'Jump one gnome over the rock, turn it back for the crystal, stair the pool, then tunnel the crowd down and burrow under the steel'],
 };

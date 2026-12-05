@@ -111,4 +111,10 @@ export const ROUTES = {
     { name: 'An athlete floats down early, stairs the pool, and climbs to the switch while the crowd burrows and waits, then smash out twice', saved: 10,
       inputs: [[28, 'assign', 0, 'turner'], [28, 'assign', 0, 'floater'], [143, 'assign', 1, 'digger'], [200, 'assign', 0, 'builder'], [470, 'assign', 3, 'basher'], [636, 'assign', 0, 'climber'], [966, 'assign', 9, 'basher']] },
   ],
+  'springtide': [
+    { name: 'Smash the rock, hold the crowd under the shelf by the crystal while a stair crosses the pool, burrow under the steel', saved: 10,
+      inputs: [[368, 'assign', 0, 'basher'], [640, 'assign', 0, 'builder'], [640, 'assign', 3, 'blocker'], [989, 'assign', 3, 'walker'], [1133, 'assign', 0, 'digger']] },
+    { name: 'Jump one gnome over the rock, turn it back for the crystal, stair the pool, then tunnel the crowd down and burrow under the steel', saved: 10,
+      inputs: [[348, 'assign', 0, 'jumper'], [431, 'assign', 0, 'turner'], [1112, 'assign', 0, 'builder'], [1429, 'assign', 3, 'miner'], [1605, 'assign', 0, 'digger']] },
+  ],
 };
