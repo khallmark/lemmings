@@ -186,4 +186,23 @@ export const policies = {
       once(g, 'digger', 2, w => w.state === 'walk' && w.dir === 1 && w.x === 300 && w.y === 150);
       once(g, 'basher', 2, w => w.state === 'walk' && w.dir === 1 && w.x >= 330 && w.x <= 336 && w.y === 248); },
   ],
+  'up-the-chimney': [
+    g => { once(g, 'miner', 2, w => w.state === 'walk' && w.dir === 1 && w.x === 300 && w.y === 150);
+      once(g, 'basher', 2, w => w.state === 'walk' && w.dir === 1 && w.x >= 560 && w.x <= 566 && w.y === 270);
+      // Once the first gnome is over the lip, the next one holds it.
+      const next = leader(g, w => w.state === 'walk' && w.dir === 1 && w.x >= 600 && w.x < 660 && w.y === 270);
+      if (next && g.skills.blocker === 2 && g.lemmings.some(w => w.x > 660)) g.assign(next.id, 'blocker');
+      once(g, 'builder', 3, w => w.state === 'walk' && w.dir === -1 && w.x >= 748 && w.x <= 756 && w.y === 330);
+      once(g, 'turner', 2, w => w.state === 'walk' && w.dir === -1 && w.y === 298 && w.x < 662);
+      if (g.skills.turner === 1) once(g, 'builder', 2, w => w.state === 'walk' && w.dir === 1 && w.y === 298 && w.x < 662);
+      if (g.skills.builder === 1 && !g.lemmings.some(w => w.alive && w.state === 'builder')) once(g, 'walker', 2, w => w.state === 'blocker'); },
+    g => { const scout = g.lemmings[0];
+      if (scout?.alive && !scout.climber) { g.assign(0, 'climber'); g.assign(0, 'floater'); }
+      once(g, 'digger', 2, w => w.id > 0 && w.state === 'walk' && w.dir === 1 && w.x === 260 && w.y === 150);
+      once(g, 'builder', 3, w => w.state === 'walk' && w.dir === -1 && w.x >= 748 && w.x <= 756 && w.y === 330);
+      once(g, 'turner', 2, w => w.state === 'walk' && w.dir === -1 && w.y === 298 && w.x < 662);
+      if (g.skills.turner === 1) once(g, 'builder', 2, w => w.state === 'walk' && w.dir === 1 && w.y === 298 && w.x < 662);
+      if (g.skills.builder === 1 && !g.lemmings.some(w => w.alive && w.state === 'builder'))
+        once(g, 'basher', 2, w => w.state === 'walk' && w.dir === 1 && w.x >= 560 && w.x <= 566 && w.y === 270); },
+  ],
 };

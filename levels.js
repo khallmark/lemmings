@@ -212,4 +212,13 @@ export const LEVELS = [
       [740, 262, 16, 24, 2], [916, 200, 14, 126, 2]],
     gates: [{ rect: [740, 286, 16, 40], switch: [120, 266] }],
   },
+  {
+    id: 'up-the-chimney', chapter: 2, introduces: { type: 'combo', id: 'builder+turner' },
+    name: 'Up the Chimney', theme: 'The last climb', difficulty: 'New combo',
+    hint: 'Home sits on a plateau two stairs above the chimney floor, and a steel overhang stops any stair from the lip. Build away from the plateau, turn the builder at the open top, and build back. The crowd must stay out of the chimney until both stairs stand: hold the lip, or let the rock wall hold them while an athlete does the building.',
+    total: 10, need: 7, time: 300, spawn: [230, 120], exit: [870, 266],
+    skills: { digger: 2, basher: 2, builder: 3, blocker: 2, walker: 2, floater: 2, climber: 2, turner: 2, miner: 2 },
+    terrain: [[30, 0, 14, 440, 2], [44, 270, 596, 170], [44, 240, 316, 30], [640, 270, 20, 8], [200, 150, 300, 60], [200, 110, 10, 40, 2],
+      [570, 200, 20, 70], [640, 330, 120, 110], [760, 266, 170, 174], [744, 236, 16, 13, 2], [666, 200, 60, 56, 2], [916, 200, 14, 66, 2]],
+  },
 ];

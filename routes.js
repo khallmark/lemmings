@@ -99,4 +99,10 @@ export const ROUTES = {
     { name: 'Burrow into the cave and smash out while a turned-back athlete opens the gate', saved: 10,
       inputs: [[60, 'assign', 1, 'climber'], [60, 'assign', 1, 'floater'], [84, 'assign', 1, 'turner'], [113, 'assign', 0, 'digger'], [315, 'assign', 3, 'basher']] },
   ],
+  'up-the-chimney': [
+    { name: 'Tunnel off the mesa, smash the rock, hold the lip while one gnome zig-zags up', saved: 10,
+      inputs: [[98, 'assign', 0, 'miner'], [558, 'assign', 0, 'basher'], [744, 'assign', 6, 'blocker'], [840, 'assign', 0, 'builder'], [1128, 'assign', 0, 'turner'], [1128, 'assign', 0, 'builder'], [1416, 'assign', 6, 'walker']] },
+    { name: 'An athlete zig-zags up while the crowd burrows down and waits behind the rock, then smash it', saved: 10,
+      inputs: [[15, 'assign', 0, 'climber'], [15, 'assign', 0, 'floater'], [103, 'assign', 1, 'digger'], [1229, 'assign', 0, 'builder'], [1517, 'assign', 0, 'turner'], [1517, 'assign', 0, 'builder'], [1805, 'assign', 4, 'basher']] },
+  ],
 };

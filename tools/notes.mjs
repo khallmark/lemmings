@@ -14,5 +14,6 @@ export const notes = {
   'about-face': ['Turn back an athlete scout for the crystal, burrow the crowd down, stair up to home', 'A Stopper turns everyone west, burrow down to the crystal, smash out, stair up to home'],
   'scenic-route': ['A Tunneler ramp under the overhang, an athlete scout for the crystal, a held stair over the pool', 'Burrow into the crystal cave, burrow to the valley, smash out, a held stair over the pool'],
   'locked-gate': ['Ramp down behind a lookout on the rim, two stairs over the fort wall', 'Burrow into the cave and smash out while a turned-back athlete opens the gate'],
+  'up-the-chimney': ['Tunnel off the mesa, smash the rock, hold the lip while one gnome zig-zags up', 'An athlete zig-zags up while the crowd burrows down and waits behind the rock, then smash it'],
   'ironroot-ridge': ['Lookout, tunnel off the perch, seven Scalers', 'Lookout, tunnel off the perch, float the lookout down, stairs behind a second lookout, smash the hump'],
 };
