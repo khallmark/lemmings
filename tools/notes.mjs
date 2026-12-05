@@ -11,5 +11,6 @@ export const notes = {
   'going-up': ['Ride up, tunnel under the steel wall, smash the hump', 'Hold the valley while one gnome rides up and stairs over the wall'],
   'over-the-top': ['Burrow off the shelf, an athlete builds the stair early, then smash through', 'Burrow off the shelf, smash through, a lookout holds the crowd while the stair grows'],
   'gem-behind-you': ['Stair over the pool behind a lookout while an athlete fetches the spire crystal', 'Stair over the pool behind a lookout, then burrow into the sealed crystal and smash out'],
+  'about-face': ['Turn back an athlete scout for the crystal, burrow the crowd down, stair up to home', 'A Stopper turns everyone west, burrow down to the crystal, smash out, stair up to home'],
   'ironroot-ridge': ['Lookout, tunnel off the perch, seven Scalers', 'Lookout, tunnel off the perch, float the lookout down, stairs behind a second lookout, smash the hump'],
 };

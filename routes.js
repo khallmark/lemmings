@@ -81,4 +81,10 @@ export const ROUTES = {
     { name: 'Stair over the pool behind a lookout, then burrow into the sealed crystal and smash out', saved: 10,
       inputs: [[278, 'assign', 0, 'builder'], [278, 'assign', 1, 'blocker'], [566, 'assign', 1, 'walker'], [637, 'assign', 0, 'digger'], [722, 'assign', 0, 'basher']] },
   ],
+  'about-face': [
+    { name: 'Turn back an athlete scout for the crystal, burrow the crowd down, stair up to home', saved: 10,
+      inputs: [[60, 'assign', 1, 'climber'], [60, 'assign', 1, 'floater'], [177, 'assign', 1, 'turner'], [328, 'assign', 0, 'digger'], [519, 'assign', 0, 'builder']] },
+    { name: 'A Stopper turns everyone west, burrow down to the crystal, smash out, stair up to home', saved: 10,
+      inputs: [[228, 'assign', 0, 'blocker'], [523, 'assign', 1, 'digger'], [638, 'assign', 2, 'basher'], [899, 'assign', 0, 'walker'], [1136, 'assign', 2, 'builder']] },
+  ],
 };

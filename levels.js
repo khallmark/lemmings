@@ -180,4 +180,14 @@ export const LEVELS = [
     water: [[660, 322, 84, 38]],
     crystals: [[67, 182], [810, 342]], requiredCrystals: 1,
   },
+  {
+    id: 'about-face', chapter: 2, introduces: { type: 'skill', id: 'turner' },
+    name: 'About Face', theme: 'The hollow mesa', difficulty: 'New skill',
+    hint: 'The crowd marches east, but the crystal is behind them, below the west rim. Turn one scout back to fetch it while everyone else burrows down and stairs up to home. Or turn the whole crowd with a Stopper and take them all past the crystal.',
+    total: 10, need: 7, time: 240, spawn: [300, 170], exit: [870, 264],
+    skills: { digger: 2, basher: 2, builder: 2, blocker: 2, walker: 2, floater: 2, climber: 2, turner: 2 },
+    terrain: [[30, 0, 14, 296, 2], [44, 296, 886, 144], [200, 200, 500, 30], [200, 180, 10, 20], [690, 160, 10, 40, 2],
+      [260, 256, 14, 40], [800, 264, 116, 32], [916, 180, 14, 84, 2]],
+    crystals: [[120, 288]], requiredCrystals: 1,
+  },
 ];

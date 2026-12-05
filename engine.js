@@ -3,7 +3,7 @@ export const HEIGHT = 440;
 export const TICK_RATE = 30;
 export const SAFE_FALL = 100;
 // Bump when a rule change would make old replays play out differently.
-export const ENGINE_VERSION = 3;
+export const ENGINE_VERSION = 4;
 
 // Ticks per action for each job. A walker moves 1 px every tick (30 px/s), so
 // every job is slower than the crowd: anyone behind catches up with the gnome
@@ -317,12 +317,12 @@ export class Game {
       const front = w.x + w.dir * 7;
       if (this.at(front, w.y - 5) || this.at(w.x + w.dir * 4, w.y - 18)) {
         // Close the slot between the last step and the wall so nobody falls into it.
-        this.paint(w.dir > 0 ? w.x : w.x - 7, w.y, 8, 2, 3);
+        this.closeGap(w);
         w.state = 'walk'; w.dir *= -1; return;
       }
       this.paint(w.dir > 0 ? w.x - 2 : w.x - 7, w.y - rise, 10, 2, 3);
       w.x += w.dir * 6; w.y -= rise;
-      if (++w.steps >= 16) w.state = 'walk';
+      if (++w.steps >= 16) { this.closeGap(w); w.state = 'walk'; }
       return;
     }
 
@@ -346,6 +346,16 @@ export class Game {
       w.x >= x && w.x < x + width && w.y === y);
     const speed = (w.runner ? 2 : 1) + (belt ? belt[3] * w.dir : 0);
     for (let step = 0; step < speed && w.state === 'walk' && this.at(w.x, w.y); step++) this.walk(w);
+  }
+
+  // Bridge the few pixels between a finished stair or bridge and a ledge just ahead,
+  // so nobody drops through a crack the player could not see.
+  closeGap(w) {
+    let start = 1;
+    while (start < 4 && this.at(w.x + w.dir * start, w.y)) start++;
+    let end = start;
+    while (end < start + 8 && !this.at(w.x + w.dir * end, w.y)) end++;
+    if (end > start && end < start + 8) this.paint(w.dir > 0 ? w.x + start : w.x - end + 1, w.y, end - start, 2, 3);
   }
 
   // How many px a climbing or swimming gnome moves this tick.

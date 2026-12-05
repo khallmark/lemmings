@@ -242,3 +242,17 @@ test('an elevator carries whoever is aboard when it leaves, standing still until
   const at = t => g.elevatorY(elevator, t + 90);
   assert.deepEqual([0, 59, 60, 61, 159, 160, 219, 220, 319].map(at), [300, 300, 300, 299, 201, 200, 200, 200, 299]);
 });
+
+test('a stair that ends a few pixels short of a ledge still carries walkers onto it', () => {
+  for (const gap of [1, 2, 4]) {
+    const probe = world({ skills: { builder: 1 } });
+    const x0 = probe.lemmings[0].x;
+    // Sixteen steps end at x0 + 97, 32 px up; the ledge starts `gap` px further on.
+    const g = world({ skills: { builder: 1 }, exit: [x0 + 140, 268],
+      terrain: [[0, 300, x0 + 98 + gap, 140], [x0 + 98 + gap, 268, 300, 172]] });
+    assert.equal(g.lemmings[0].x, x0);
+    g.assign(0, 'builder');
+    ticks(g, 900);
+    assert.equal(g.saved, 1, `gap of ${gap} px`);
+  }
+});
