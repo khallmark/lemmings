@@ -239,4 +239,23 @@ export const policies = {
       if (g.skills.builder === 0 && !g.lemmings.some(w => w.state === 'builder')) once(g, 'miner', 2, w => w.state === 'walk' && w.dir === 1 && w.y === 230 && w.x >= 290 && w.x <= 296);
       once(g, 'digger', 1, w => w.state === 'walk' && w.y === 252 && w.x >= 726 && w.x <= 734); },
   ],
+  'wall-catch': [
+    g => { const scout = g.lemmings[0];
+      if (scout?.alive && scout.state === 'walk' && !scout.climber) { g.assign(0, 'climber'); g.assign(0, 'floater'); }
+      once(g, 'builder', 1, w => w.id === 0 && w.state === 'walk' && w.dir === 1 && w.y === 250 && w.x >= 394 && w.x <= 398);
+      once(g, 'jumper', 2, w => w.id === 0 && w.state === 'walk' && w.dir === 1 && w.y === 218);
+      once(g, 'turner', 1, w => w.id === 0 && w.state === 'walk' && w.dir === 1 && w.y === 390 && w.x > 780);
+      const next = leader(g, w => w.id > 0 && w.state === 'walk' && w.dir === 1 && w.y === 250 && w.x >= 330 && w.x < 380);
+      if (next && g.skills.blocker === 1 && g.skills.builder === 0) g.assign(next.id, 'blocker');
+      if (g.openGates.size) once(g, 'miner', 2, w => w.state === 'walk' && w.dir === 1 && w.y === 250 && w.x === 250);
+      if (g.skills.miner === 1 && !g.lemmings.some(w => w.state === 'miner')) once(g, 'walker', 1, w => w.state === 'blocker'); },
+    g => { const scout = g.lemmings[0];
+      if (scout?.alive && scout.state === 'walk' && !scout.climber) { g.assign(0, 'climber'); g.assign(0, 'floater'); }
+      once(g, 'builder', 1, w => w.id === 0 && w.state === 'walk' && w.dir === 1 && w.y === 250 && w.x >= 394 && w.x <= 398);
+      once(g, 'jumper', 2, w => w.id === 0 && w.state === 'walk' && w.dir === 1 && w.y === 218);
+      once(g, 'turner', 1, w => w.id === 0 && w.state === 'walk' && w.dir === 1 && w.y === 390 && w.x > 780);
+      once(g, 'digger', 1, w => w.id > 0 && w.state === 'walk' && w.y === 250 && w.x >= 366 && w.x <= 372);
+      once(g, 'walker', 1, w => w.state === 'digger' && w.y >= 340);
+      if (g.openGates.size) once(g, 'basher', 1, w => w.state === 'walk' && w.dir === 1 && w.y >= 340 && w.x >= 360 && w.x < 400); },
+  ],
 };

@@ -3,7 +3,7 @@ export const HEIGHT = 440;
 export const TICK_RATE = 30;
 export const SAFE_FALL = 100;
 // Bump when a rule change would make old replays play out differently.
-export const ENGINE_VERSION = 5;
+export const ENGINE_VERSION = 6;
 
 // Ticks per action for each job. A walker moves 1 px every tick (30 px/s), so
 // every job is slower than the crowd: anyone behind catches up with the gnome
@@ -271,6 +271,8 @@ export class Game {
     if (w.state === 'jump') {
       w.vy += 0.25;
       if (!this.at(w.x + w.dir * 3, w.y - 8)) w.x += w.dir * 2;
+      // A Scaler in midair grabs the wall it meets and climbs it.
+      else if (w.climber) { w.state = 'climb'; w.vy = 0; return; }
       else w.dir *= -1;
       for (let i = 0; i < Math.ceil(Math.abs(w.vy)); i++) {
         if (w.vy < 0 && (this.at(w.x, w.y - 20) || w.y < 20)) { w.vy = 0; break; }

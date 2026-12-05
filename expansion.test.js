@@ -253,6 +253,21 @@ test('an elevator carries riders who keep walking, so an open edge in midair is 
   assert.deepEqual([0, 59, 60, 61, 259, 260, 319, 320, 519].map(at), [400, 400, 400, 399, 201, 200, 200, 200, 399]);
 });
 
+test('a jumping Scaler catches the wall across a gap and climbs it; a plain Jumper bounces back', () => {
+  // A 40 px gap, then a sheer wall 100 px tall with home on top.
+  const run = climber => {
+    const g = world({ skills: { jumper: 1, climber: 1 }, exit: [400, 200],
+      terrain: [[0, 300, 240, 140], [280, 200, 680, 240]] });
+    if (climber) g.assign(0, 'climber');
+    while (g.lemmings[0].x < 236) g.update();
+    g.assign(0, 'jumper');
+    ticks(g, 600);
+    return g.saved;
+  };
+  assert.equal(run(true), 1);
+  assert.equal(run(false), 0);
+});
+
 test('a stair that ends a few pixels short of a ledge still carries walkers onto it', () => {
   for (const gap of [1, 2, 4]) {
     const probe = world({ skills: { builder: 1 } });

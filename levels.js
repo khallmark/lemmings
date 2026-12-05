@@ -39,6 +39,7 @@ export const INTRODUCTIONS = {
   'element:gates': { title: 'Switches & gates', icon: '⊓', copy: 'Step on the switch and the matching gate opens for good. One gnome can open the way for everyone.' },
   'skill:jumper': { title: 'Jumper', icon: '⤴', copy: 'One leap, about 80 px forward and 55 px up, from solid footing. It lifts one gnome where a stair is too short, and it sails over a Stopper.' },
   'element:springs': { title: 'Springs', icon: '⥣', copy: 'A gold pad throws whoever walks onto it into a free leap, the way they are facing. Next to a wall it throws them straight back.' },
+  'combo:climber+jumper': { title: 'Wall catch', icon: '↟⤴', copy: 'A Scaler that leaps into a wall grabs it and climbs. It is the only way onto a sheer cliff with no ledge at its foot.' },
   'combo:builder+turner': { title: 'Zig-zag stairs', icon: '⌁↶', copy: 'A stair that hits a wall turns back. Build again the other way and a narrow shaft becomes a staircase.' },
 };
 
@@ -250,5 +251,15 @@ export const LEVELS = [
     water: [[420, 304, 60, 38]],
     springs: [[70, 230], [555, 302]],
     crystals: [[70, 302]], requiredCrystals: 1,
+  },
+  {
+    id: 'wall-catch', chapter: 3, introduces: { type: 'combo', id: 'climber+jumper' },
+    name: 'Wall Catch', theme: 'The sea cliff', difficulty: 'New combo',
+    hint: 'The tide gate under the steel cliff opens from the switch on top. A stair over the chasm stops short of the cliff, so leap from its end with a Scaler. The crowd overtakes a slow Stacker and walks off its end, so keep them back: behind a lookout, or in a Burrower shaft stopped halfway down. The scout comes down a shaft into the tunnel facing the wrong way.',
+    total: 10, need: 8, time: 300, spawn: [150, 220], exit: [620, 390],
+    skills: { digger: 1, basher: 1, builder: 1, blocker: 1, walker: 1, floater: 1, climber: 1, turner: 1, miner: 2, jumper: 2 },
+    terrain: [[30, 0, 14, 440, 2], [44, 250, 356, 190], [400, 390, 110, 50], [510, 120, 20, 220, 2], [530, 120, 400, 220],
+      [510, 390, 350, 50], [750, 120, 20, 220, 0], [501, 320, 9, 10, 2]],
+    gates: [{ rect: [510, 340, 16, 50], switch: [600, 120] }],
   },
 ];

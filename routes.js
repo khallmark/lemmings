@@ -117,4 +117,10 @@ export const ROUTES = {
     { name: 'Jump one gnome over the rock, turn it back for the crystal, stair the pool, then tunnel the crowd down and burrow under the steel', saved: 10,
       inputs: [[348, 'assign', 0, 'jumper'], [431, 'assign', 0, 'turner'], [1112, 'assign', 0, 'builder'], [1429, 'assign', 3, 'miner'], [1605, 'assign', 0, 'digger']] },
   ],
+  'wall-catch': [
+    { name: 'A scout stairs the chasm and leaps onto the cliff behind a lookout; the crowd tunnels down when the gate opens', saved: 10,
+      inputs: [[28, 'assign', 0, 'climber'], [28, 'assign', 0, 'floater'], [272, 'assign', 0, 'builder'], [272, 'assign', 1, 'blocker'], [560, 'assign', 0, 'jumper'], [848, 'assign', 3, 'miner'], [1229, 'assign', 1, 'walker'], [1282, 'assign', 0, 'turner']] },
+    { name: 'A scout stairs the chasm and leaps onto the cliff while the crowd waits in a half-dug shaft, then smashes out', saved: 10,
+      inputs: [[28, 'assign', 0, 'climber'], [28, 'assign', 0, 'floater'], [272, 'assign', 0, 'builder'], [289, 'assign', 1, 'digger'], [499, 'assign', 1, 'walker'], [560, 'assign', 0, 'jumper'], [835, 'assign', 3, 'basher'], [1282, 'assign', 0, 'turner']] },
+  ],
 };
