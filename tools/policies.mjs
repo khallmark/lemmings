@@ -174,4 +174,16 @@ export const policies = {
       if (g.skills.builder === 1 && rear && g.skills.blocker === 2) g.assign(rear.id, 'blocker');
       if (g.skills.blocker === 1 && !g.lemmings.some(w => w.alive && w.state === 'builder')) once(g, 'walker', 2, w => w.state === 'blocker'); },
   ],
+  'locked-gate': [
+    g => { once(g, 'miner', 2, w => w.state === 'walk' && w.dir === 1 && w.x === 225 && w.y === 150);
+      once(g, 'blocker', 2, w => w.state === 'walk' && w.dir === -1 && w.x === 206 && w.y === 150);
+      once(g, 'builder', 3, w => w.state === 'walk' && w.dir === 1 && w.x === 548 && w.y === 326);
+      once(g, 'builder', 2, w => w.state === 'walk' && w.dir === 1 && w.x >= 640 && w.x <= 644 && w.y === 294);
+      if (g.released === g.level.total && g.lemmings.every(w => !w.alive || w.state === 'blocker' || w.y >= 240)) once(g, 'walker', 2, w => w.state === 'blocker'); },
+    g => { const scout = g.lemmings[1];
+      if (scout?.alive && !scout.climber) { g.assign(1, 'climber'); g.assign(1, 'floater'); }
+      once(g, 'turner', 2, w => w.id === 1 && w.state === 'walk' && w.dir === 1 && w.x === 222 && w.y === 150);
+      once(g, 'digger', 2, w => w.state === 'walk' && w.dir === 1 && w.x === 300 && w.y === 150);
+      once(g, 'basher', 2, w => w.state === 'walk' && w.dir === 1 && w.x >= 330 && w.x <= 336 && w.y === 248); },
+  ],
 };

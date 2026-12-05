@@ -13,5 +13,6 @@ export const notes = {
   'gem-behind-you': ['Stair over the pool behind a lookout while an athlete fetches the spire crystal', 'Stair over the pool behind a lookout, then burrow into the sealed crystal and smash out'],
   'about-face': ['Turn back an athlete scout for the crystal, burrow the crowd down, stair up to home', 'A Stopper turns everyone west, burrow down to the crystal, smash out, stair up to home'],
   'scenic-route': ['A Tunneler ramp under the overhang, an athlete scout for the crystal, a held stair over the pool', 'Burrow into the crystal cave, burrow to the valley, smash out, a held stair over the pool'],
+  'locked-gate': ['Ramp down behind a lookout on the rim, two stairs over the fort wall', 'Burrow into the cave and smash out while a turned-back athlete opens the gate'],
   'ironroot-ridge': ['Lookout, tunnel off the perch, seven Scalers', 'Lookout, tunnel off the perch, float the lookout down, stairs behind a second lookout, smash the hump'],
 };

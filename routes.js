@@ -93,4 +93,10 @@ export const ROUTES = {
     { name: 'Burrow into the crystal cave, burrow to the valley, smash out, a held stair over the pool', saved: 10,
       inputs: [[66, 'assign', 0, 'digger'], [485, 'assign', 6, 'digger'], [737, 'assign', 6, 'walker'], [737, 'assign', 6, 'basher'], [1475, 'assign', 9, 'builder'], [1475, 'assign', 6, 'blocker'], [1763, 'assign', 6, 'walker']] },
   ],
+  'locked-gate': [
+    { name: 'Ramp down behind a lookout on the rim, two stairs over the fort wall', saved: 10,
+      inputs: [[38, 'assign', 0, 'miner'], [183, 'assign', 1, 'blocker'], [628, 'assign', 0, 'builder'], [765, 'assign', 1, 'walker'], [916, 'assign', 0, 'builder']] },
+    { name: 'Burrow into the cave and smash out while a turned-back athlete opens the gate', saved: 10,
+      inputs: [[60, 'assign', 1, 'climber'], [60, 'assign', 1, 'floater'], [84, 'assign', 1, 'turner'], [113, 'assign', 0, 'digger'], [315, 'assign', 3, 'basher']] },
+  ],
 };

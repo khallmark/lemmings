@@ -201,4 +201,15 @@ export const LEVELS = [
     water: [[660, 332, 84, 38]],
     crystals: [[120, 322], [260, 212]], requiredCrystals: 1,
   },
+  {
+    id: 'locked-gate', chapter: 2, introduces: { type: 'element', id: 'gates' },
+    name: 'Someone Locked the Gate', theme: 'The gatehouse', difficulty: 'New element',
+    hint: 'The fort gate opens for good when anyone steps on the switch atop the western pillar. Send a scout off the mesa for it while the crowd burrows into the cave and smashes out. Or ramp the crowd down, hold the cliff edge while the slow Tunneler works, and stair over the fort wall.',
+    total: 10, need: 7, time: 300, spawn: [215, 120], exit: [860, 326],
+    skills: { digger: 2, basher: 2, builder: 3, blocker: 2, walker: 2, floater: 2, climber: 2, turner: 2, miner: 2 },
+    terrain: [[30, 0, 14, 330, 2], [44, 330, 316, 110], [360, 326, 570, 114], [100, 266, 40, 64, 2],
+      [200, 150, 400, 80], [590, 120, 10, 30, 2], [200, 230, 160, 100], [220, 218, 120, 30, 0],
+      [740, 262, 16, 24, 2], [916, 200, 14, 126, 2]],
+    gates: [{ rect: [740, 286, 16, 40], switch: [120, 266] }],
+  },
 ];
