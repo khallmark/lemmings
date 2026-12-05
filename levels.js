@@ -168,4 +168,16 @@ export const LEVELS = [
       [660, 360, 84, 120], [744, 300, 186, 180], [916, 240, 14, 60, 2]],
     water: [[660, 322, 84, 38]],
   },
+  {
+    id: 'gem-behind-you', chapter: 2, introduces: { type: 'element', id: 'crystals' },
+    name: 'The Gem Behind You', theme: 'The locked pool house', difficulty: 'New element',
+    hint: 'Home is locked until someone finds a crystal. One sits on the steel spire behind the hatch, where only an athlete can reach it. Another is sealed in the rock past the pool. Either way, hold the crowd back while a slow stair crosses the water.',
+    total: 10, need: 7, time: 240, spawn: [400, 290], exit: [885, 364],
+    skills: { digger: 2, basher: 2, builder: 2, blocker: 2, walker: 2, floater: 2, climber: 2 },
+    terrain: [[30, 0, 14, 320, 2], [44, 190, 46, 130, 2], [44, 320, 616, 120],
+      [660, 360, 84, 80], [744, 300, 116, 140], [790, 326, 40, 24, 0],
+      [860, 364, 70, 76], [916, 280, 14, 84, 2]],
+    water: [[660, 322, 84, 38]],
+    crystals: [[67, 182], [810, 342]], requiredCrystals: 1,
+  },
 ];

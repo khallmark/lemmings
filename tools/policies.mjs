@@ -130,4 +130,16 @@ export const policies = {
       if (g.skills.builder === 1) once(g, 'blocker', 2, w => w.state === 'walk' && w.dir === 1 && w.x >= 600 && w.x <= 646 && w.y === 320);
       if (g.skills.blocker === 1 && !g.lemmings.some(w => w.alive && w.state === 'builder')) once(g, 'walker', 2, w => w.state === 'blocker'); },
   ],
+  'gem-behind-you': [
+    g => { once(g, 'builder', 2, w => w.state === 'walk' && w.dir === 1 && w.x === 650 && w.y === 320);
+      if (g.skills.builder === 1) once(g, 'blocker', 2, w => w.state === 'walk' && w.dir === 1 && w.x >= 600 && w.x <= 646 && w.y === 320);
+      if (g.skills.blocker === 1 && !g.lemmings.some(w => w.alive && w.state === 'builder')) once(g, 'walker', 2, w => w.state === 'blocker');
+      const scout = g.lemmings[2];
+      if (scout?.alive && !scout.climber) { g.assign(2, 'climber'); g.assign(2, 'floater'); } },
+    g => { once(g, 'builder', 2, w => w.state === 'walk' && w.dir === 1 && w.x === 650 && w.y === 320);
+      if (g.skills.builder === 1) once(g, 'blocker', 2, w => w.state === 'walk' && w.dir === 1 && w.x >= 600 && w.x <= 646 && w.y === 320);
+      if (g.skills.blocker === 1 && !g.lemmings.some(w => w.alive && w.state === 'builder')) once(g, 'walker', 2, w => w.state === 'blocker');
+      once(g, 'digger', 2, w => w.state === 'walk' && w.dir === 1 && w.x === 810 && w.y === 300);
+      once(g, 'basher', 2, w => w.state === 'walk' && w.dir === 1 && w.x >= 820 && w.x <= 826 && w.y === 350); },
+  ],
 };

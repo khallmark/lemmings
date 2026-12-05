@@ -75,4 +75,10 @@ export const ROUTES = {
     { name: 'Burrow off the shelf, smash through, a lookout holds the crowd while the stair grows', saved: 10,
       inputs: [[128, 'assign', 0, 'digger'], [458, 'assign', 0, 'basher'], [716, 'assign', 0, 'builder'], [716, 'assign', 3, 'blocker'], [1004, 'assign', 3, 'walker']] },
   ],
+  'gem-behind-you': [
+    { name: 'Stair over the pool behind a lookout while an athlete fetches the spire crystal', saved: 10,
+      inputs: [[105, 'assign', 2, 'climber'], [105, 'assign', 2, 'floater'], [278, 'assign', 0, 'builder'], [278, 'assign', 1, 'blocker'], [566, 'assign', 1, 'walker']] },
+    { name: 'Stair over the pool behind a lookout, then burrow into the sealed crystal and smash out', saved: 10,
+      inputs: [[278, 'assign', 0, 'builder'], [278, 'assign', 1, 'blocker'], [566, 'assign', 1, 'walker'], [637, 'assign', 0, 'digger'], [722, 'assign', 0, 'basher']] },
+  ],
 };
