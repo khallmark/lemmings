@@ -194,11 +194,12 @@ export const LEVELS = [
     id: 'about-face', chapter: 2, introduces: { type: 'skill', id: 'turner' },
     name: 'About Face', theme: 'The hollow mesa', difficulty: 'New skill',
     hint: 'The crowd marches east, but the crystal is behind them, below the west rim. Turn one scout back to fetch it while everyone else burrows down and stairs up to home. Or turn the whole crowd with a Stopper and take them all past the crystal.',
-    total: 10, need: 7, time: 240, spawn: [300, 170], exit: [870, 264],
+    total: 10, need: 7, time: 240, spawn: [300, 170], exit: [870, 278],
     skills: { digger: 2, basher: 2, builder: 2, blocker: 2, walker: 2, floater: 2, climber: 2, turner: 2 },
-    terrain: [[30, 0, 14, 296, 2], [44, 296, 886, 144], [200, 200, 500, 30], [200, 180, 10, 20], [690, 160, 10, 40, 2],
+    // The floor steps down east of the mesa, so walking off its east end is a fatal 110 px drop.
+    terrain: [[30, 0, 14, 296, 2], [44, 296, 606, 144], [650, 310, 280, 130], [200, 200, 500, 30], [200, 180, 10, 20],
       // A steel lip knocks back Scalers climbing west, so a scout home locked out can't walk back for the crystal.
-      [260, 256, 14, 40], [274, 256, 8, 4, 2], [800, 264, 116, 32], [916, 180, 14, 84, 2]],
+      [260, 256, 14, 40], [274, 256, 8, 4, 2], [800, 278, 116, 32], [916, 194, 14, 84, 2]],
     crystals: [[120, 288]], requiredCrystals: 1,
   },
   {
@@ -261,12 +262,12 @@ export const LEVELS = [
   {
     id: 'wall-catch', chapter: 3, introduces: { type: 'combo', id: 'climber+jumper' },
     name: 'Wall Catch', theme: 'The sea cliff', difficulty: 'New combo',
-    hint: 'The tide gate under the steel cliff opens from the switch on top. A stair over the chasm stops short of the cliff, so leap from its end with a Scaler. The crowd overtakes a slow Stacker and walks off its end, so keep them back: behind a lookout, or in a Burrower shaft stopped halfway down. The scout comes down a shaft into the tunnel facing the wrong way.',
+    hint: 'The tide gate under the steel cliff opens from a switch in the tunnel behind it, reached only down the shaft on the cliff top. A stair over the chasm stops short of the cliff, so leap from its end with a Scaler. The scout comes down the shaft facing away from the switch. The crowd overtakes a slow Stacker and walks off its end, so keep them back: behind a lookout, or in a Burrower shaft stopped halfway down.',
     total: 10, need: 8, time: 300, spawn: [150, 220], exit: [620, 390],
     skills: { digger: 1, basher: 1, builder: 1, blocker: 1, walker: 1, floater: 1, climber: 1, turner: 1, miner: 2, jumper: 2 },
     terrain: [[30, 0, 14, 440, 2], [44, 250, 356, 190], [400, 390, 110, 50], [510, 120, 20, 220, 2], [530, 120, 400, 220],
       [510, 390, 350, 50], [750, 120, 20, 220, 0], [501, 320, 9, 10, 2]],
-    gates: [{ rect: [510, 340, 16, 50], switch: [600, 120] }],
+    gates: [{ rect: [510, 340, 16, 50], switch: [700, 390] }],
   },
   {
     id: 'deep-end', chapter: 3, introduces: { type: 'skill', id: 'swimmer' },

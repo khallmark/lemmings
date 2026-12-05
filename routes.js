@@ -83,9 +83,9 @@ export const ROUTES = {
   ],
   'about-face': [
     { name: 'Turn back an athlete scout for the crystal, burrow the crowd down, stair up to home', saved: 10,
-      inputs: [[60, 'assign', 1, 'climber'], [60, 'assign', 1, 'floater'], [177, 'assign', 1, 'turner'], [328, 'assign', 0, 'digger'], [519, 'assign', 0, 'builder']] },
+      inputs: [[60, 'assign', 1, 'climber'], [60, 'assign', 1, 'floater'], [177, 'assign', 1, 'turner'], [328, 'assign', 0, 'digger'], [527, 'assign', 0, 'builder']] },
     { name: 'A Stopper turns everyone west, burrow down to the crystal, smash out, stair up to home', saved: 10,
-      inputs: [[228, 'assign', 0, 'blocker'], [523, 'assign', 1, 'digger'], [638, 'assign', 2, 'basher'], [899, 'assign', 0, 'walker'], [1136, 'assign', 2, 'builder']] },
+      inputs: [[228, 'assign', 0, 'blocker'], [523, 'assign', 1, 'digger'], [638, 'assign', 2, 'basher'], [899, 'assign', 0, 'walker'], [1144, 'assign', 2, 'builder']] },
   ],
   'scenic-route': [
     { name: 'A Tunneler ramp under the overhang, an athlete scout for the crystal, a held stair over the pool', saved: 10,
@@ -119,9 +119,9 @@ export const ROUTES = {
   ],
   'wall-catch': [
     { name: 'A scout stairs the chasm and leaps onto the cliff behind a lookout; the crowd tunnels down when the gate opens', saved: 10,
-      inputs: [[28, 'assign', 0, 'climber'], [28, 'assign', 0, 'floater'], [272, 'assign', 0, 'builder'], [272, 'assign', 1, 'blocker'], [560, 'assign', 0, 'jumper'], [848, 'assign', 3, 'miner'], [1229, 'assign', 1, 'walker'], [1282, 'assign', 0, 'turner']] },
+      inputs: [[28, 'assign', 0, 'climber'], [28, 'assign', 0, 'floater'], [272, 'assign', 0, 'builder'], [272, 'assign', 1, 'blocker'], [560, 'assign', 0, 'jumper'], [1282, 'assign', 0, 'turner'], [1388, 'assign', 2, 'miner'], [1769, 'assign', 1, 'walker']] },
     { name: 'A scout stairs the chasm and leaps onto the cliff while the crowd waits in a half-dug shaft, then smashes out', saved: 10,
-      inputs: [[28, 'assign', 0, 'climber'], [28, 'assign', 0, 'floater'], [272, 'assign', 0, 'builder'], [289, 'assign', 1, 'digger'], [499, 'assign', 1, 'walker'], [560, 'assign', 0, 'jumper'], [835, 'assign', 3, 'basher'], [1282, 'assign', 0, 'turner']] },
+      inputs: [[28, 'assign', 0, 'climber'], [28, 'assign', 0, 'floater'], [272, 'assign', 0, 'builder'], [289, 'assign', 1, 'digger'], [499, 'assign', 1, 'walker'], [560, 'assign', 0, 'jumper'], [1282, 'assign', 0, 'turner'], [1355, 'assign', 2, 'basher']] },
   ],
   'deep-end': [
     { name: 'Jump a swimmer over the wall and across the lake, turn it back to the tunnel switch, and tunnel the crowd onto the trapdoor', saved: 10,

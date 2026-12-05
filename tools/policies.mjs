@@ -149,12 +149,12 @@ export const policies = {
       if (scout?.alive && !scout.climber) { g.assign(1, 'climber'); g.assign(1, 'floater'); }
       once(g, 'turner', 2, w => w.id === 1 && w.state === 'walk' && w.dir === 1 && w.x === 400 && w.y === 200);
       once(g, 'digger', 2, w => w.state === 'walk' && w.dir === 1 && w.x === 600 && w.y === 200);
-      once(g, 'builder', 2, w => w.state === 'walk' && w.dir === 1 && w.x === 700 && w.y === 296); },
+      once(g, 'builder', 2, w => w.state === 'walk' && w.dir === 1 && w.x === 700 && w.y === 310); },
     g => { once(g, 'blocker', 2, w => w.state === 'walk' && w.dir === 1 && w.x === 500 && w.y === 200);
       once(g, 'digger', 2, w => w.state === 'walk' && w.dir === -1 && w.x === 230 && w.y === 200);
       once(g, 'basher', 2, w => w.state === 'walk' && w.dir === 1 && w.x >= 250 && w.x <= 256 && w.y === 296);
       if (g.released === g.level.total && g.lemmings.every(w => !w.alive || w.state === 'blocker' || w.y >= 280)) once(g, 'walker', 2, w => w.state === 'blocker');
-      once(g, 'builder', 2, w => w.state === 'walk' && w.dir === 1 && w.x === 700 && w.y === 296); },
+      once(g, 'builder', 2, w => w.state === 'walk' && w.dir === 1 && w.x === 700 && w.y === 310); },
   ],
   'scenic-route': [
     g => { const scout = g.lemmings[1];
