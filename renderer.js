@@ -1,4 +1,4 @@
-import { BREATH, SAFE_FALL } from './engine.js';
+import { BREATH, PACE, SAFE_FALL } from './engine.js';
 import { actor, stamp } from './gnome-art.js';
 
 const noise = (x, y) => ((Math.imul(x + 19, 374761393) ^ Math.imul(y + 37, 668265263)) >>> 0) % 101;
@@ -21,16 +21,17 @@ export class Renderer {
     this.background = document.createElement('canvas');
     this.ground = document.createElement('canvas');
     this.art = {};
-    for (const file of ['hollow.webp', 'cliffs.webp', 'gnome.png', 'home.png', 'lift.png', 'earth.webp']) {
+    const tiles = ['earth.webp', 'shale.webp', 'steel.webp'];
+    for (const file of ['hollow.webp', 'cliffs.webp', 'gnome.png', 'home.png', 'lift.png', ...tiles]) {
       const image = new Image();
       image.onload = () => {
         this.art[file] = image;
-        if (file === 'earth.webp') {
+        if (tiles.includes(file)) {
           const tile = document.createElement('canvas');
           tile.width = image.width; tile.height = image.height;
           const ctx = tile.getContext('2d');
           ctx.drawImage(image, 0, 0);
-          this.soil = ctx.getImageData(0, 0, tile.width, tile.height);
+          this.art[file] = ctx.getImageData(0, 0, tile.width, tile.height);
           this.revision = -1;
         }
       };
@@ -53,18 +54,15 @@ export class Renderer {
     this.cameos = [];
     this.lastTick = game.tick;
     this.colors = palettes[index % palettes.length];
-    const ctx = this.background.getContext('2d');
-    for (const [x, y, width, , material = 1] of game.level.terrain) {
-      if (width < 100 || material === 0) continue;
-      for (let i = 24; i < width - 10; i += 73) {
-        const xx = x + i;
-        if (!game.at(xx, y) || game.at(xx, y - 1) || game.at(xx + 20, y - 1)) continue;
-        ctx.fillStyle = '#6f8565'; ctx.fillRect(xx, y - 9, 2, 9);
-        ctx.fillStyle = '#8f79b2'; ctx.fillRect(xx - 4, y - 12, 10, 4);
-        ctx.fillStyle = '#c3a9da'; ctx.fillRect(xx - 2, y - 14, 6, 2);
-        ctx.fillStyle = '#718956'; ctx.fillRect(xx + 17, y - 4, 2, 4); ctx.fillRect(xx + 20, y - 7, 2, 7);
-      }
+    // Anchor each outcrop's moss to its original surface. Digging exposes rock;
+    // it must not shift the illustration or grow fresh grass inside a tunnel.
+    this.rockDepth = new Uint16Array(game.terrain.length);
+    for (let i = 0; i < game.terrain.length; i++) {
+      this.rockDepth[i] = game.terrain[i] === 1
+        ? (i >= WIDTH && game.terrain[i - WIDTH] === 1 ? this.rockDepth[i - WIDTH] + 1 : 0)
+        : 64 + Math.floor(i / WIDTH);
     }
+    const ctx = this.background.getContext('2d');
     ctx.textAlign = 'center'; ctx.font = 'bold 9px monospace';
     for (const [x, y, text] of game.level.signs || []) {
       const width = Math.ceil(ctx.measureText(text).width) + 10;
@@ -87,11 +85,23 @@ export class Renderer {
     const x1 = full ? game.width : Math.min(game.width, dirty[2] + 1), y1 = full ? game.height : Math.min(game.height, dirty[3] + 9);
     if (x1 <= x0 || y1 <= y0) return;
     const image = ctx.createImageData(x1 - x0, y1 - y0);
+    const soil = this.art[game.level.chapter === 2 ? 'shale.webp' : 'earth.webp'];
     const colors = [...this.colors.slice(2), '#475546', '#41403e', '#617456', '#c9b5f1', '#9e88cc', '#929bad', '#596476', '#c0cad5'];
     const rgb = colors.map(c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)));
     for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
-      const material = game.terrain[y * game.width + x];
+      const pos = y * game.width + x, material = game.terrain[pos];
       if (!material) continue;
+      const i = ((y - y0) * (x1 - x0) + x - x0) * 4;
+      const tile = material === 1 ? soil : material === 2 ? this.art['steel.webp'] : null;
+      if (tile) {
+        const depth = this.rockDepth[pos];
+        const row = material === 2 ? y % tile.height : depth < tile.height ? depth : tile.height / 2 + depth % (tile.height / 2);
+        const texel = (row * tile.width + x % tile.width) * 4;
+        const light = !game.terrain[pos - game.width] ? 21 : !game.terrain[pos + game.width] || x + 1 === game.width || !game.terrain[pos + 1] ? -22 : 0;
+        for (let k = 0; k < 3; k++) image.data[i + k] = tile.data[texel + k] + light;
+        image.data[i + 3] = 255;
+        continue;
+      }
       const n = noise(Math.floor(x / 3), Math.floor(y / 3));
       let color;
       if (material === 2) color = rgb[x % 20 === 0 || y % 20 === 0 ? 9 : x % 20 === 1 || y % 20 === 1 ? 10 : 8];
@@ -99,12 +109,6 @@ export class Renderer {
       else if (!game.at(x, y - 1) || !game.at(x, y - 3)) color = rgb[2];
       else if (!game.at(x, y - 8)) color = rgb[n < 70 ? 1 : 2];
       else color = rgb[n < 12 ? 5 : n < 32 ? 3 : n < 44 ? 4 : 0];
-      const i = ((y - y0) * (x1 - x0) + x - x0) * 4;
-      if (this.soil && material === 1 && color !== rgb[1] && color !== rgb[2]) {
-        const texel = ((y % this.soil.height) * this.soil.width + x % this.soil.width) * 4;
-        image.data.set(this.soil.data.subarray(texel, texel + 4), i);
-        continue;
-      }
       image.data[i] = color[0]; image.data[i + 1] = color[1]; image.data[i + 2] = color[2]; image.data[i + 3] = 255;
     }
     ctx.putImageData(image, x0, y0);
@@ -246,7 +250,12 @@ export class Renderer {
         c.fillText(`${i + 1} ${side ? 'OUT' : 'IN'}`, x, y - 47);
       }
     }
-    for (const w of game.lemmings) if (w.alive) this.lemming(w, time, w.id === hovered);
+    for (const working of [false, true]) {
+      for (const w of game.lemmings) {
+        if (!w.alive || (w.state === 'blocker' || Object.hasOwn(PACE, w.state)) !== working) continue;
+        this.lemming(w, time, w.id === hovered);
+      }
+    }
     if (this.reducedMotion.matches) this.cameos.length = 0;
     this.cameos = this.cameos.filter(p => time - p.start < 20);
     for (const p of this.cameos) {

@@ -16,9 +16,12 @@ export function stamp(c, name, x, feet, height, anchor = .5) {
   return true;
 }
 
+const POSE_RATE = .8;
+
 export function actor(c, w, tick, motion, landing, turning) {
-  const stride = motion ? Math.sin((tick + w.id * 3) / (w.runner ? 1.65 : 3)) : 0;
-  const beat = motion ? Math.sin((tick + w.id * 3) / 5) : 0;
+  const phase = tick * POSE_RATE + w.id * 3;
+  const stride = motion ? Math.sin(phase / (w.runner ? 1.65 : 3)) : 0;
+  const beat = motion ? Math.sin(phase / 5) : 0;
   let pose = 'walker', height = 39, anchor = .5, rise = 0, lean = 0;
   const deployed = w.state === 'fall' && w.floater && w.fall > 20;
   switch (w.state) {
@@ -37,9 +40,9 @@ export function actor(c, w, tick, motion, landing, turning) {
         pose = 'floater'; height = 68; lean = beat * .095;
         if (motion) height -= Math.max(0, 28 - w.fall) * 1.6;
       } else {
-        pose = w.fall < 14 || (motion && Math.floor(w.fall / 16) % 3 === 0) ? 'trip' : 'flail';
+        pose = w.fall < 14 || (motion && Math.floor(w.fall * POSE_RATE / 16) % 3 === 0) ? 'trip' : 'flail';
         // One frantic somersault on a long drop; rotate about the belly, not the boots.
-        lean = motion ? .19 * beat + 2 * Math.PI * Math.min(1, Math.max(0, (w.fall - 49) / 45)) : 0;
+        lean = motion ? .19 * beat + 2 * Math.PI * Math.min(1, Math.max(0, (w.fall - 49) * POSE_RATE / 45)) : 0;
       }
       break;
     case 'jump': pose = 'jumper'; lean = motion ? w.vy * .065 : 0; break;
@@ -48,7 +51,8 @@ export function actor(c, w, tick, motion, landing, turning) {
     case 'blocker': pose = 'blocker'; height = 39 + beat * .6; break;
     case 'platformer': pose = 'platformer'; height = 33; anchor = .32; lean = beat * .07; break;
     case 'builder': case 'digger': case 'miner': case 'basher': {
-      const windup = motion && w.actionTick % (w.state === 'builder' ? 6 : 4) >= (w.state === 'builder' ? 3 : 2);
+      const hold = w.state === 'builder' ? 3 : 2;
+      const windup = motion && Math.floor(w.actionTick * POSE_RATE / hold) % 2 === 1;
       pose = w.state + (windup ? '-up' : ''); height = windup ? 41 : 35;
       anchor = windup ? .5 : { digger: .48, basher: .32, builder: .32, miner: .4 }[w.state];
       break;
