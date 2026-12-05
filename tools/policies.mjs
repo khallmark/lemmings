@@ -310,4 +310,26 @@ export const policies = {
       if (g.skills.miner === 0 && !g.lemmings.some(w => w.state === 'miner'))
         once(g, 'basher', 1, w => w.state === 'walk' && w.dir === 1 && w.y >= 243 && w.y <= 245 && w.x >= 650); },
   ],
+  doorway: [
+    g => { const scout = g.lemmings[0];
+      if (scout?.alive && scout.state === 'walk' && !scout.swimmer) g.assign(0, 'swimmer');
+      once(g, 'turner', 1, w => w.id === 0 && w.state === 'walk' && w.dir === -1 && w.y === 270 && w.x <= 650);
+      once(g, 'builder', 1, w => w.id === 0 && w.state === 'walk' && w.dir === 1 && w.y === 270 && w.x >= 650 && w.x <= 656);
+      once(g, 'jumper', 2, w => w.id === 0 && w.state === 'swim' && w.dir === -1 && w.x >= 516 && w.x <= 524);
+      once(g, 'blocker', 1, w => w.id > 0 && w.state === 'walk' && w.dir === 1 && w.y === 195 && w.x >= 284 && w.x <= 290);
+      if (g.crystals.size) once(g, 'walker', 1, w => w.state === 'blocker'); },
+    g => { const scout = g.lemmings[0];
+      if (scout?.alive && scout.state === 'walk' && !scout.swimmer) { g.assign(0, 'swimmer'); g.assign(0, 'climber'); }
+      once(g, 'turner', 1, w => w.id === 0 && w.state === 'walk' && w.dir === -1 && w.y === 270 && w.x <= 650);
+      once(g, 'builder', 1, w => w.id === 0 && w.state === 'walk' && w.dir === 1 && w.y === 270 && w.x >= 650 && w.x <= 656);
+      once(g, 'digger', 1, w => w.id > 0 && w.state === 'walk' && w.dir === 1 && w.y === 195 && w.x >= 281 && w.x <= 285);
+      if (g.crystals.size) once(g, 'basher', 1, w => w.state === 'walk' && w.dir === 1 && w.y >= 223 && w.y <= 228 && w.x < 295); },
+    g => { const scout = g.lemmings[0];
+      if (scout?.alive && scout.state === 'walk' && !scout.swimmer) g.assign(0, 'swimmer');
+      once(g, 'turner', 1, w => w.id === 0 && w.state === 'walk' && w.dir === -1 && w.y === 270 && w.x <= 650);
+      once(g, 'builder', 1, w => w.id === 0 && w.state === 'walk' && w.dir === 1 && w.y === 270 && w.x >= 650 && w.x <= 656);
+      once(g, 'jumper', 2, w => w.id === 0 && w.state === 'swim' && w.dir === -1 && w.x >= 516 && w.x <= 524);
+      once(g, 'blocker', 1, w => w.id > 0 && w.state === 'walk' && w.dir === 1 && w.y === 195 && w.x >= 284 && w.x <= 290);
+      if (g.crystals.size) once(g, 'miner', 1, w => w.state === 'walk' && w.dir === 1 && w.y === 195 && w.x >= 236 && w.x <= 242); },
+  ],
 };

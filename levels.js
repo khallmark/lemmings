@@ -43,6 +43,7 @@ export const INTRODUCTIONS = {
   'skill:swimmer': { title: 'Swimmer', icon: '≈', copy: 'Dives in and swims below the surface, slipping under rock for one breath of about 120 px. Climbs out onto low banks. One per gnome.' },
   'combo:jumper+swimmer': { title: 'Breach', icon: '≈⤴', copy: 'Give a Swimmer in open water a Jumper and it leaps from the surface, onto a bank up to about 50 px high.' },
   'element:currents': { title: 'Currents', icon: '«', copy: 'Arrows in the water mark a current. It pushes swimmers as fast as they swim: against it they hold still, with it they go twice as fast. Swimmers keep facing the way they fell in, but a Turner works in the water too.' },
+  'element:portals': { title: 'Portals', icon: '◎', copy: 'Step, fall, or dig into a blue ring and you come out of its gold ring, still facing the same way. A ring can hang in midair.' },
   'combo:builder+turner': { title: 'Zig-zag stairs', icon: '⌁↶', copy: 'A stair that hits a wall turns back. Build again the other way and a narrow shaft becomes a staircase.' },
 };
 
@@ -302,5 +303,19 @@ export const LEVELS = [
       [44, 350, 872, 90], [750, 244, 42, 4, 2], [830, 200, 86, 150, 2]],
     water: [[44, 300, 786, 50, 1]],
     gates: [{ rect: [490, 90, 10, 60], switch: [772, 244] }],
+  },
+  {
+    id: 'doorway', chapter: 3, introduces: { type: 'element', id: 'portals' },
+    name: 'A Doorway Through Nowhere', theme: 'The hanging ring', difficulty: 'New element',
+    hint: 'A blue ring hangs under the cliff edge: anyone who steps off falls into it and comes out on the gold ledge, still facing east, too close under the step to home for a stair. Home stays locked until someone fetches the crystal from the islet in the pool. The islet\'s ring brings that gnome straight home. Send one gnome through first: turn it, stair up to the step, then down into the pool for the crystal. Hold the crowd on the cliff until home opens.',
+    total: 10, need: 8, time: 240, spawn: [110, 140], exit: [880, 240],
+    // Drifters carry one gnome each and have no job here; they rest this level.
+    skills: { digger: 1, basher: 1, builder: 1, blocker: 1, walker: 1, floater: 0, climber: 1, turner: 1, miner: 1, jumper: 2, swimmer: 2 },
+    rests: ['floater'],
+    terrain: [[30, 0, 14, 440, 2], [916, 0, 14, 440, 2], [44, 195, 256, 245], [230, 226, 70, 214, 2],
+      [300, 410, 300, 30], [430, 315, 40, 95], [600, 270, 316, 170], [740, 240, 176, 30]],
+    water: [[300, 360, 300, 50]],
+    crystals: [[450, 300]], requiredCrystals: 1,
+    portals: [{ from: [306, 262], to: [700, 236] }, { from: [450, 315], to: [880, 232] }],
   },
 ];
