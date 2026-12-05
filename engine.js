@@ -3,7 +3,7 @@ export const HEIGHT = 440;
 export const TICK_RATE = 30;
 export const SAFE_FALL = 100;
 // Bump when a rule change would make old replays play out differently.
-export const ENGINE_VERSION = 4;
+export const ENGINE_VERSION = 5;
 
 // Ticks per action for each job. A walker moves 1 px every tick (30 px/s), so
 // every job is slower than the crowd: anyone behind catches up with the gnome
@@ -175,11 +175,12 @@ export class Game {
       const was = this.elevatorY(e, this.tick - 1), now = this.elevatorY(e);
       if (was !== now) for (const w of this.lemmings) {
         if (w.alive && w.y === was && w.x >= e.x && w.x < e.x + e.width && !['fall', 'jump', 'climb'].includes(w.state)) {
-          w.y = now; w.riding = true;
+          w.y = now;
         }
       }
     }
-    for (const w of this.lemmings) if (w.alive) { this.move(w); w.riding = false; }
+    // Riders keep walking, so anyone who reaches the platform's edge steps off and falls.
+    for (const w of this.lemmings) if (w.alive) this.move(w);
     // Stoppers alone cannot get home without a Walker, so they do not hold the level open.
     const alive = this.lemmings.some(w => w.alive && (w.state !== 'blocker' || w.bomb || this.skills.walker > 0));
     if ((!alive && (this.released === this.level.total || this.nuking)) || this.tick >= this.level.time * TICK_RATE) {
@@ -308,8 +309,7 @@ export class Game {
     }
     w.fall = 0; w.vy = 0;
     if (w.state === 'fall') w.state = 'walk';
-    // Riders stand still while their elevator moves, and carry on at the next stop.
-    if (w.state === 'blocker' || w.riding) return;
+    if (w.state === 'blocker') return;
 
     if (w.state === 'builder' || w.state === 'platformer') {
       if (++w.actionTick % PACE[w.state]) return;

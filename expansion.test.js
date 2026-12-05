@@ -226,21 +226,31 @@ test('Crystal locks prevent rescue until the required gems are collected', () =>
   }
 });
 
-test('an elevator carries whoever is aboard when it leaves, standing still until the next stop', () => {
-  // Floor at 300 west of the shaft and a ledge at 200 east of it.
-  const elevator = { x: 200, width: 40, top: 200, bottom: 300, dwell: 60, phase: 230 };
-  const g = world({ exit: [400, 200], elevators: [elevator], terrain: [[0, 300, 240, 140], [240, 200, 720, 240]] });
-  const xs = new Set();
-  for (let i = 0; i < 600 && g.status === 'running'; i++) {
-    g.update();
-    const y = g.elevatorY(elevator), w = g.lemmings[0];
-    if (y < 300 && y > 200 && w.alive && w.x >= 200 && w.x < 240) { xs.add(w.x); assert.equal(w.y, y, 'the rider moves with the platform'); }
-  }
-  assert.equal(xs.size, 1, 'the rider stands still on the way up');
-  assert.equal(g.saved, 1);
+test('an elevator carries riders who keep walking, so an open edge in midair is a fall', () => {
+  // Floor at 400 west of the shaft and a ledge at 200 east of it; the platform waits at the bottom as the rider arrives.
+  const elevator = { x: 200, width: 80, top: 200, bottom: 400, dwell: 60, phase: 420 };
+  const ride = walled => {
+    const terrain = [[0, 400, 200, 40], [280, 200, 680, 240]];
+    // A shaft wall above the doorway keeps riders aboard.
+    if (walled) terrain.push([186, 120, 14, 262]);
+    const g = world({ spawn: [100, 395], exit: [400, 200], elevators: [elevator], terrain });
+    const xs = new Set();
+    while (g.status === 'running') {
+      g.update();
+      const y = g.elevatorY(elevator), w = g.lemmings[0];
+      if (y < 400 && y > 200 && w.alive && w.state === 'walk' && w.x >= 200 && w.x < 280) {
+        xs.add(w.x); assert.equal(w.y, y, 'the rider moves with the platform');
+      }
+    }
+    assert.ok(xs.size > 20, 'the rider walks while it rides');
+    return g.saved;
+  };
+  assert.equal(ride(false), 0, 'bouncing off the ledge face, the rider walks off the open side and falls');
+  assert.equal(ride(true), 1, 'between two walls the rider stays aboard and steps off at the top');
   // It waits 60 ticks at each stop and moves 1 px per tick between them.
-  const at = t => g.elevatorY(elevator, t + 90);
-  assert.deepEqual([0, 59, 60, 61, 159, 160, 219, 220, 319].map(at), [300, 300, 300, 299, 201, 200, 200, 200, 299]);
+  const g = world({ elevators: [elevator] });
+  const at = t => g.elevatorY({ ...elevator, phase: 0 }, t);
+  assert.deepEqual([0, 59, 60, 61, 259, 260, 319, 320, 519].map(at), [400, 400, 400, 399, 201, 200, 200, 200, 399]);
 });
 
 test('a stair that ends a few pixels short of a ledge still carries walkers onto it', () => {

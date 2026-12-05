@@ -41,7 +41,8 @@ ES modules require HTTP; opening `index.html` as a local file will not work.
 - A Stopper faces the crowd it holds. Give it a Burrower to free it: it digs
   itself out, or steps off if it stands on steel, and follows the crowd.
 - Elevators wait at each stop, then move. Whoever stands on one when it leaves
-  rides along, standing still; walking into an empty shaft is a long fall.
+  rides along and keeps walking, so a rider who reaches an open edge in midair
+  falls; walking into an empty shaft is a long fall.
 - Inventories are just enough. Early chapters leave room to experiment; later
   chapters will leave none.
 - Every level can be finished without losing anyone. Its documented solutions

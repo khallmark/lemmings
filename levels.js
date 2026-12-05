@@ -31,7 +31,7 @@ export const INTRODUCTIONS = {
   'skill:floater': { title: 'Drifter', icon: '☂', copy: 'A parachute for any fall. It costs one per gnome, while a good path helps the whole crowd.' },
   'element:wind': { title: 'Wind', icon: '≫', copy: 'The breeze catches parachutes, not walkers. Step off where it can carry you.' },
   'skill:climber': { title: 'Scaler', icon: '↟', copy: 'Climbs walls, even steel. Check what is on the other side.' },
-  'element:elevators': { title: 'Elevators', icon: '⇕', copy: 'A platform that waits, rides up, waits, and rides down. Whoever stands on it when it leaves rides along, standing still. Everyone else waits for the next trip.' },
+  'element:elevators': { title: 'Elevators', icon: '⇕', copy: 'A platform that waits, rides up, waits, and rides down. Whoever stands on it when it leaves rides along, still walking: step off an open edge in midair and it is a long fall. Everyone else waits for the next trip.' },
   'combo:climber+floater': { title: 'Scaler + Drifter', icon: '↟☂', copy: 'An athlete climbs anything and survives every drop behind it. Two skills per gnome, so spend them wisely.' },
   'element:crystals': { title: 'Crystals', icon: '◆', copy: 'Home is locked. Find the crystals first. They are rarely on the way.' },
   'skill:turner': { title: 'Turner', icon: '↶', copy: 'About face! Send one gnome the other way while the crowd keeps going.' },
@@ -154,7 +154,7 @@ export const LEVELS = [
     // Drifters and Scalers carry one gnome each and have no job here; they rest this level.
     skills: { digger: 2, basher: 3, builder: 3, blocker: 2, walker: 2, floater: 1, climber: 1 }, rests: ['floater', 'climber'],
     terrain: [[30, 400, 400, 120], [30, 340, 14, 60], [430, 480, 50, 40], [480, 160, 220, 360],
-      [416, 100, 14, 60], [700, 120, 20, 40, 2], [700, 190, 230, 330], [740, 164, 20, 26], [916, 130, 14, 60]],
+      [416, 100, 14, 283], [700, 120, 20, 40, 2], [700, 190, 230, 330], [740, 164, 20, 26], [916, 130, 14, 60]],
     elevators: [{ x: 430, width: 50, top: 160, bottom: 480, dwell: 90, phase: 0 }],
   },
   {

@@ -65,9 +65,9 @@ export const ROUTES = {
   ],
   'going-up': [
     { name: 'Ride up, tunnel under the steel wall, smash the hump', saved: 10,
-      inputs: [[1420, 'assign', 8, 'digger'], [1490, 'assign', 8, 'walker'], [1490, 'assign', 8, 'basher'], [1695, 'assign', 1, 'basher']] },
+      inputs: [[1406, 'assign', 7, 'digger'], [1476, 'assign', 7, 'walker'], [1476, 'assign', 7, 'basher'], [1681, 'assign', 0, 'basher']] },
     { name: 'Hold the valley while one gnome rides up and stairs over the wall', saved: 10,
-      inputs: [[385, 'assign', 1, 'blocker'], [1342, 'assign', 0, 'builder'], [1630, 'assign', 0, 'builder'], [1918, 'assign', 1, 'walker']] },
+      inputs: [[385, 'assign', 1, 'blocker'], [1371, 'assign', 0, 'builder'], [1659, 'assign', 0, 'builder'], [1947, 'assign', 1, 'walker']] },
   ],
   'over-the-top': [
     { name: 'Burrow off the shelf, an athlete builds the stair early, then smash through', saved: 10,
